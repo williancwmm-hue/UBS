@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda UBS</title>
+<style>
+:root {
+  --primary: #2c3e50;
+  --primary-light: #34495e;
+  --secondary: #3498db;
+  --secondary-dark: #2980b9;
+  --accent: #27ae60;
+  --accent-dark: #219a52;
+  --danger: #e74c3c;
+  --danger-dark: #c0392b;
+  --light: #f8f9fa;
+  --gray: #95a5a6;
+  --border: #e1e5e9;
+  --today: #fffde7;
+  --weekend: #f9f9f9;
+  --shadow: rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--light);
+  color: var(--primary);
+  padding-bottom: 60px;
+}
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+header h1 { font-size: 20px; margin-right: auto; }
+header .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+select, input, button { font-family: inherit; font-size: 14px; }
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: var(--secondary);
+  color: #fff;
+  transition: background .15s, transform .05s;
+}
+button:hover { background: var(--secondary-dark); }
+button:active { transform: scale(.97); }
+button.accent { background: var(--accent); }
+button.accent:hover { background: var(--accent-dark); }
+button.danger { background: var(--danger); }
+button.danger:hover { background: var(--danger-dark); }
+button.ghost { background: var(--primary-light); }
+button.ghost:hover { background: #2c3e50; }
+button.small { padding: 5px 10px; font-size: 12px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+select, input[type=text], input[type=password] {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--primary);
+}
+.hidden { display: none !important; }
+
+#calendar { padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+.month {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px var(--shadow);
+  overflow: hidden;
+}
+.month-header {
+  background: var(--primary-light);
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.month-header .month-actions { display: flex; gap: 6px; }
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--light);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray);
+  text-align: center;
+}
+.weekdays div { padding: 6px 0; }
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.day {
+  min-height: 92px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 4px;
+  position: relative;
+  font-size: 12px;
+}
+.day.empty { background: #fafafa; }
+.day.weekend { background: var(--weekend); }
+.day.today { background: var(--today); }
+.day .num { font-weight: 600; color: var(--gray); }
+.day.today .num { color: var(--danger); }
+.event {
+  margin-top: 3px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #fff;
+  cursor: grab;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.event.morning { background: var(--secondary); }
+.event.afternoon { background: var(--accent); }
+.event.integral { background: var(--primary-light); }
+.event.dragover { outline: 2px dashed var(--secondary); }
+.day.dropzone { outline: 2px dashed var(--accent); outline-offset: -2px; }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; padding: 16px;
+}
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: #fff; z-index: 2;
+}
+.modal-head h2 { font-size: 18px; }
+.modal-head .close { background: transparent; color: var(--gray); font-size: 22px; padding: 0 6px; }
+.modal-head .close:hover { color: var(--danger); }
+.modal-body { padding: 18px; }
+.modal-foot {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
+  position: sticky; bottom: 0; background: #fff;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.weekday-quick { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.weekday-quick button { background: var(--gray); }
+.weekday-quick button:hover { background: var(--primary-light); }
+
+.mini-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.mini-nav h3 { font-size: 15px; }
+.mini-cal { }
+.mini-weekdays, .mini-days { display:grid; grid-template-columns: repeat(7,1fr); }
+.mini-weekdays div { text-align:center; font-size:11px; font-weight:600; color:var(--gray); padding:4px 0; }
+.mini-day {
+  text-align:center; padding:8px 0; border-radius:6px; cursor:pointer;
+  font-size:13px; margin:2px; user-select:none;
+}
+.mini-day.empty { cursor: default; }
+.mini-day.weekend { color: var(--gray); }
+.mini-day.selected { background: var(--secondary); color:#fff; font-weight:700; }
+.mini-day.range-start, .mini-day.range-end { background: var(--accent); color:#fff; }
+.mini-day:not(.empty):not(.selected):hover { background: var(--light); }
+.counter { font-weight:600; color: var(--secondary-dark); margin: 8px 0; }
+
+/* Grouped / manage list */
+.group {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.group-head {
+  display:flex; align-items:center; gap:10px;
+  padding: 10px 12px; background: var(--light); cursor: pointer;
+}
+.group-head .g-title { font-weight:600; flex:1; }
+.group-head .g-meta { font-size:12px; color: var(--gray); }
+.event-dates-container { display: none; padding: 6px 12px 10px; }
+.event-dates-container.expanded { display: block; }
+.date-row {
+  display:flex; align-items:center; gap:10px; padding:5px 0;
+  border-bottom: 1px dashed var(--border); font-size:13px;
+}
+.date-row:last-child { border-bottom:none; }
+.date-row .badge {
+  font-size:11px; padding:2px 7px; border-radius:10px; color:#fff;
+}
+.badge.morning { background: var(--secondary); }
+.badge.afternoon { background: var(--accent); }
+.badge.integral { background: var(--primary-light); }
+
+/* Minimized past months bar */
+#minimized-bar {
+  position: fixed; bottom: 0; left:0; right:0;
+  background: var(--primary); color:#fff;
+  display:flex; gap:8px; padding:8px 12px; overflow-x:auto; z-index:40;
+}
+#minimized-bar:empty { display:none; }
+#minimized-bar .chip {
+  background: var(--primary-light); padding:5px 12px; border-radius:20px;
+  cursor:pointer; font-size:13px; white-space:nowrap;
+}
+#minimized-bar .chip:hover { background: var(--secondary); }
+
+/* Context menu */
+#context-menu {
+  position: fixed; background:#fff; border:1px solid var(--border);
+  border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.2); z-index:200;
+  overflow:hidden; min-width:140px;
+}
+#context-menu div { padding:9px 14px; cursor:pointer; font-size:14px; }
+#context-menu div:hover { background: var(--light); }
+#context-menu div.del { color: var(--danger); }
+
+/* Toasts */
+#toasts {
+  position: fixed; top: 16px; right: 16px; z-index: 500;
+  display:flex; flex-direction:column; gap:10px;
+}
+.toast {
+  padding: 12px 18px; border-radius: 8px; color:#fff; font-size:14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2); min-width: 240px;
+  animation: slidein .25s ease;
+}
+.toast.success { background: var(--accent); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: #f39c12; }
+@keyframes slidein { from { transform: translateX(120%); opacity:0; } to { transform:none; opacity:1; } }
+.toast.out { animation: slideout .25s ease forwards; }
+@keyframes slideout { to { transform: translateX(120%); opacity:0; } }
+
+.checkbox-lg { width:18px; height:18px; cursor:pointer; }
+
+@media print {
+  header, #minimized-bar, .month-actions, #toasts { display:none !important; }
+  .month { break-inside: avoid; box-shadow:none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Agenda UBS</h1>
+  <div class="controls">
+    <select id="filter-professional">
+      <option value="">Todos os profissionais</option>
+    </select>
+    <button id="add-event-btn" class="accent hidden">+ Adicionar Evento</button>
+    <button id="manage-btn" class="ghost hidden" title="Gerenciar Eventos">&#9881; Gerenciar Eventos</button>
+    <button id="print-button" class="ghost">&#128424; Imprimir</button>
+    <button id="auth-btn">Entrar</button>
+  </div>
+</header>
+
+<div id="calendar"></div>
+<div id="minimized-bar"></div>
+
+<div id="context-menu" class="hidden"></div>
+<div id="toasts"></div>
+
+<!-- Auth Modal -->
+<div id="auth-modal" class="overlay hidden">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-head"><h2>Autenticação</h2><button class="close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Código de acesso</label>
+        <input type="password" id="auth-code" placeholder="Digite o código">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-close>Cancelar</button>
+      <button class="accent" id="auth-confirm">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="add-modal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><h2>Adicionar Evento</h2><button class="close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Descrição</label>
+        <input type="text" id="ev-desc" placeholder="Ex: Vacinação">
+      </div>
+      <div class="field">
+        <label>Profissional</label>
+        <select id="ev-professional"></select>
+      </div>
+      <div class="field">
+        <label>Período</label>
+        <select id="ev-period">
+          <option value="morning">Manhã</option>
+          <option value="afternoon">Tarde</option>
+          <option value="integral">Integral</option>
+        </select>
+      </div>
+
+      <div class="mini-nav">
+        <button class="small ghost" id="mini-prev">&#8592;</button>
+        <h3 id="mini-title"></h3>
+        <button class="small ghost" id="mini-next">&#8594;</button>
+      </div>
+
+      <div class="weekday-quick">
+        <button class="small" data-weekday="1">Todos Seg</button>
+        <button class="small" data-weekday="2">Todos Ter</button>
+        <button class="small" data-weekday="3">Todos Qua</button>
+        <button class="small" data-weekday="4">Todos Qui</button>
+        <button class="small" data-weekday="5">Todos Sex</button>
+      </div>
+      <div class="btn-row">
+        <button class="small accent" id="select-weekdays">Selecionar dias úteis do mês</button>
+        <button class="small" id="range-mode-btn">Selecionar Semana</button>
+        <button class="small danger" id="clear-selection">Limpar Seleção</button>
+      </div>
+
+      <div class="mini-cal">
+        <div class="mini-weekdays">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div class="mini-days" id="mini-days"></div>
+      </div>
+
+      <div class="counter" id="sel-counter">0 datas selecionadas</div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-close>Cancelar</button>
+      <button class="accent" id="save-events">Salvar Eventos</button>
+    </div>
+  </div>
+</div>
+
+<!-- Grouped Events Modal -->
+<div id="grouped-modal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><h2 id="grouped-title">Eventos</h2><button class="close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <div class="btn-row">
+        <button class="small" data-select-all="grouped">Selecionar Todos</button>
+        <button class="small ghost" data-deselect-all="grouped">Desmarcar Todos</button>
+      </div>
+      <div id="grouped-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-close>Fechar</button>
+      <button class="danger" id="grouped-delete-selected">Excluir Selecionados</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Modal -->
+<div id="manage-modal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-head"><h2>Gerenciar Eventos</h2><button class="close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Filtrar por profissional</label>
+        <select id="manage-filter"></select>
+      </div>
+      <div class="btn-row">
+        <button class="small" data-select-all="manage">Selecionar Todos</button>
+        <button class="small ghost" data-deselect-all="manage">Desmarcar Todos</button>
+      </div>
+      <div id="manage-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-close>Fechar</button>
+      <button class="danger" id="manage-delete-selected">Excluir Selecionados</button>
+    </div>
+  </div>
+</div>
+
+<!-- Advanced Print Modal -->
+<div id="print-modal" class="overlay hidden">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><h2>Opções de Impressão</h2><button class="close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Profissional</label>
+        <select id="print-professional"></select>
+      </div>
+      <div class="field">
+        <label>Mês inicial</label>
+        <input type="month" id="print-start">
+      </div>
+      <div class="field">
+        <label>Mês final</label>
+        <input type="month" id="print-end">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-close>Cancelar</button>
+      <button class="accent" id="print-confirm">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+/* ============ Firebase ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyC6ljDKbs74hRR1eqxmTczSn0ksQdtk-T0",
+  authDomain: "calendario-1c576.firebaseapp.com",
+  databaseURL: "https://calendario-1c576-default-rtdb.firebaseio.com",
+  projectId: "calendario-1c576",
+  storageBucket: "calendario-1c576.appspot.com",
+  messagingSenderId: "691098175249",
+  appId: "1:691098175249:web:e113d36645da5b0e75eeb0",
+  measurementId: "G-ELGXV0Y16S"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const eventsRef = db.ref('events');
+
+/* ============ Constants ============ */
+const PROFESSIONALS = [
+  "Ana Claudia Bento Biazi",
+  "Cristiano W. M. Monteiro",
+  "Adriana M. Corsini",
+  "Maria M. Santos",
+  "Sandra R. S. Bochi"
+];
+const PERIOD_LABEL = { morning: "Manhã", afternoon: "Tarde", integral: "Integral" };
+const MONTH_NAMES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const AUTH_CODE = "1234";
+
+/* ============ State ============ */
+let events = {};              // id -> event {date, period, description, professional}
+let authenticated = false;
+let currentFilter = "";
+let selectedDates = new Set();      // 'YYYY-MM-DD'
+let miniDate = new Date();          // visible month in add modal
+let rangeMode = false;
+let rangeFirst = null;
+let minimizedMonths = new Set();    // 'YYYY-M' minimized chips
+
+/* ============ Helpers ============ */
+function pad(n){ return String(n).padStart(2,'0'); }
+function isoDate(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+function parseIso(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function todayIso(){ const t=new Date(); return isoDate(t.getFullYear(), t.getMonth(), t.getDate()); }
+function monthKey(y,m){ return `${y}-${m}`; }
+
+function toast(msg, type='success'){
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 250); }, 3000);
+}
+
+function fillProfessionalSelect(sel, includeAll, allLabel){
+  sel.innerHTML = "";
+  if(includeAll){
+    const o = document.createElement('option');
+    o.value=""; o.textContent = allLabel || "Todos os profissionais";
+    sel.appendChild(o);
+  }
+  PROFESSIONALS.forEach(p=>{
+    const o=document.createElement('option'); o.value=p; o.textContent=p; sel.appendChild(o);
+  });
+}
+
+/* ============ Firebase listener ============ */
+eventsRef.on('value', snap=>{
+  events = snap.val() || {};
+  renderCalendar();
+});
+
+/* ============ Calendar rendering ============ */
+function visibleEvents(){
+  // returns array of {id, ...event} filtered by currentFilter
+  return Object.entries(events)
+    .map(([id,e])=>({id, ...e}))
+    .filter(e => !currentFilter || e.professional === currentFilter);
+}
+function eventsByDate(){
+  const map = {};
+  visibleEvents().forEach(e=>{ (map[e.date]=map[e.date]||[]).push(e); });
+  return map;
+}
+
+function renderCalendar(){
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = "";
+  const byDate = eventsByDate();
+  const now = new Date();
+  const startMonth = now.getMonth();
+  const year = now.getFullYear();
+
+  for(let i=0;i<12;i++){
+    const m = (startMonth + i) % 12;
+    const y = year + Math.floor((startMonth + i)/12);
+    const key = monthKey(y,m);
+    if(minimizedMonths.has(key)) continue;
+    cal.appendChild(buildMonth(y, m, byDate));
+  }
+  renderMinimizedBar(byDate);
+}
+
+function buildMonth(y, m, byDate){
+  const wrap = document.createElement('div');
+  wrap.className = 'month';
+  wrap.dataset.key = monthKey(y,m);
+
+  const head = document.createElement('div');
+  head.className = 'month-header';
+  head.innerHTML = `<span>${MONTH_NAMES[m]} ${y}</span>`;
+  const actions = document.createElement('div');
+  actions.className = 'month-actions';
+  const grpBtn = document.createElement('button');
+  grpBtn.className='small'; grpBtn.textContent='Ver eventos';
+  grpBtn.onclick = ()=>openGroupedModal(y,m);
+  const minBtn = document.createElement('button');
+  minBtn.className='small ghost'; minBtn.textContent='Minimizar';
+  minBtn.onclick = ()=>{ minimizedMonths.add(monthKey(y,m)); renderCalendar(); };
+  actions.appendChild(grpBtn); actions.appendChild(minBtn);
+  head.appendChild(actions);
+  wrap.appendChild(head);
+
+  const wd = document.createElement('div');
+  wd.className='weekdays';
+  WEEKDAY_SHORT.forEach(d=>{ const c=document.createElement('div'); c.textContent=d; wd.appendChild(c); });
+  wrap.appendChild(wd);
+
+  const days = document.createElement('div');
+  days.className='days';
+  const first = new Date(y,m,1).getDay();
+  const total = new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){ const e=document.createElement('div'); e.className='day empty'; days.appendChild(e); }
+  for(let d=1; d<=total; d++){
+    const iso = isoDate(y,m,d);
+    const cell = document.createElement('div');
+    const dow = new Date(y,m,d).getDay();
+    cell.className = 'day' + ((dow===0||dow===6)?' weekend':'') + (iso===todayIso()?' today':'');
+    cell.dataset.date = iso;
+    const num = document.createElement('div'); num.className='num'; num.textContent=d;
+    cell.appendChild(num);
+    (byDate[iso]||[]).forEach(ev=>{
+      const el = document.createElement('div');
+      el.className = `event ${ev.period}`;
+      el.textContent = ev.description + (currentFilter? '' : ` — ${ev.professional.split(' ')[0]}`);
+      el.title = `${ev.description} | ${ev.professional} | ${PERIOD_LABEL[ev.period]}`;
+      el.draggable = authenticated;
+      el.dataset.id = ev.id;
+      if(authenticated){
+        el.addEventListener('dragstart', onDragStart);
+        el.addEventListener('contextmenu', (e)=>showContextMenu(e, ev.id));
+      }
+      cell.appendChild(el);
+    });
+    if(authenticated){
+      cell.addEventListener('dragover', e=>{ e.preventDefault(); cell.classList.add('dropzone'); });
+      cell.addEventListener('dragleave', ()=>cell.classList.remove('dropzone'));
+      cell.addEventListener('drop', e=>onDrop(e, iso));
+    }
+    days.appendChild(cell);
+  }
+  wrap.appendChild(days);
+  return wrap;
+}
+
+function renderMinimizedBar(){
+  const bar = document.getElementById('minimized-bar');
+  bar.innerHTML = "";
+  minimizedMonths.forEach(key=>{
+    const [y,m] = key.split('-').map(Number);
+    const chip = document.createElement('div');
+    chip.className='chip';
+    chip.textContent = `${MONTH_NAMES[m]} ${y} ✕`;
+    chip.title = "Restaurar mês";
+    chip.onclick = ()=>{ minimizedMonths.delete(key); renderCalendar(); };
+    bar.appendChild(chip);
+  });
+}
+
+/* ============ Drag & Drop ============ */
+let dragId = null;
+function onDragStart(e){ dragId = e.target.dataset.id; }
+function onDrop(e, iso){
+  e.preventDefault();
+  document.querySelectorAll('.dropzone').forEach(d=>d.classList.remove('dropzone'));
+  if(!dragId) return;
+  eventsRef.child(dragId).update({date: iso})
+    .then(()=>toast('Evento movido','success'))
+    .catch(()=>toast('Erro ao mover evento','error'));
+  dragId = null;
+}
+
+/* ============ Context menu ============ */
+function showContextMenu(e, id){
+  e.preventDefault();
+  const menu = document.getElementById('context-menu');
+  menu.innerHTML = '';
+  const edit = document.createElement('div'); edit.textContent='Editar';
+  edit.onclick = ()=>{ hideContextMenu(); editEvent(id); };
+  const del = document.createElement('div'); del.className='del'; del.textContent='Excluir';
+  del.onclick = ()=>{ hideContextMenu(); deleteSingle(id); };
+  menu.appendChild(edit); menu.appendChild(del);
+  menu.style.left = e.pageX+'px';
+  menu.style.top = e.pageY+'px';
+  menu.classList.remove('hidden');
+}
+function hideContextMenu(){ document.getElementById('context-menu').classList.add('hidden'); }
+document.addEventListener('click', hideContextMenu);
+
+function editEvent(id){
+  const ev = events[id];
+  if(!ev) return;
+  const desc = prompt('Descrição:', ev.description);
+  if(desc===null) return;
+  eventsRef.child(id).update({description: desc.trim() || ev.description})
+    .then(()=>toast('Evento atualizado','success'))
+    .catch(()=>toast('Erro ao atualizar','error'));
+}
+function deleteSingle(id){
+  if(!confirm('Excluir este evento?')) return;
+  eventsRef.child(id).remove()
+    .then(()=>toast('Evento excluído','success'))
+    .catch(()=>toast('Erro ao excluir','error'));
+}
+
+/* ============ Authentication ============ */
+function openAuthModal(){ document.getElementById('auth-code').value=''; show('auth-modal'); }
+function doAuth(){
+  const code = document.getElementById('auth-code').value;
+  if(code === AUTH_CODE){
+    authenticated = true;
+    document.getElementById('add-event-btn').classList.remove('hidden');
+    document.getElementById('manage-btn').classList.remove('hidden');
+    document.getElementById('auth-btn').textContent = 'Sair';
+    hide('auth-modal');
+    toast('Autenticado com sucesso','success');
+    renderCalendar();
+  } else {
+    toast('Código incorreto','error');
+  }
+}
+function logout(){
+  authenticated = false;
+  document.getElementById('add-event-btn').classList.add('hidden');
+  document.getElementById('manage-btn').classList.add('hidden');
+  document.getElementById('auth-btn').textContent = 'Entrar';
+  renderCalendar();
+  toast('Sessão encerrada','warning');
+}
+
+/* ============ Add Event Modal ============ */
+function openAddModal(){
+  selectedDates.clear();
+  rangeMode = false; rangeFirst = null;
+  miniDate = new Date();
+  document.getElementById('ev-desc').value='';
+  document.getElementById('ev-period').value='morning';
+  renderMiniCal();
+  updateCounter();
+  document.getElementById('range-mode-btn').classList.remove('accent');
+  show('add-modal');
+}
+
+function renderMiniCal(){
+  const y = miniDate.getFullYear(), m = miniDate.getMonth();
+  document.getElementById('mini-title').textContent = `${MONTH_NAMES[m]} ${y}`;
+  const cont = document.getElementById('mini-days');
+  cont.innerHTML = '';
+  const first = new Date(y,m,1).getDay();
+  const total = new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){ const e=document.createElement('div'); e.className='mini-day empty'; cont.appendChild(e); }
+  for(let d=1; d<=total; d++){
+    const iso = isoDate(y,m,d);
+    const dow = new Date(y,m,d).getDay();
+    const cell = document.createElement('div');
+    cell.className = 'mini-day' + ((dow===0||dow===6)?' weekend':'');
+    if(selectedDates.has(iso)) cell.classList.add('selected');
+    if(rangeFirst===iso) cell.classList.add('range-start');
+    cell.textContent = d;
+    cell.dataset.date = iso;
+    cell.onclick = ()=>onMiniClick(iso);
+    cont.appendChild(cell);
+  }
+}
+
+function onMiniClick(iso){
+  if(rangeMode){
+    if(!rangeFirst){ rangeFirst = iso; renderMiniCal(); return; }
+    const a = parseIso(rangeFirst), b = parseIso(iso);
+    const start = a<=b?a:b, end = a<=b?b:a;
+    const cur = new Date(start);
+    while(cur<=end){
+      selectedDates.add(isoDate(cur.getFullYear(),cur.getMonth(),cur.getDate()));
+      cur.setDate(cur.getDate()+1);
+    }
+    rangeFirst = null; rangeMode = false;
+    document.getElementById('range-mode-btn').classList.remove('accent');
+  } else {
+    if(selectedDates.has(iso)) selectedDates.delete(iso); else selectedDates.add(iso);
+  }
+  renderMiniCal(); updateCounter();
+}
+
+function selectWeekdayInMonth(dow){
+  const y = miniDate.getFullYear(), m = miniDate.getMonth();
+  const total = new Date(y,m+1,0).getDate();
+  let count=0;
+  for(let d=1; d<=total; d++){
+    if(new Date(y,m,d).getDay()===dow){ selectedDates.add(isoDate(y,m,d)); count++; }
+  }
+  renderMiniCal(); updateCounter();
+  toast(`${count} ${WEEKDAY_SHORT[dow]} adicionada(s)`,'success');
+}
+
+function selectBusinessDays(){
+  const y = miniDate.getFullYear(), m = miniDate.getMonth();
+  const total = new Date(y,m+1,0).getDate();
+  let count=0;
+  for(let d=1; d<=total; d++){
+    const dow = new Date(y,m,d).getDay();
+    if(dow>=1 && dow<=5){ selectedDates.add(isoDate(y,m,d)); count++; }
+  }
+  renderMiniCal(); updateCounter();
+  toast(`${count} dias úteis adicionados`,'success');
+}
+
+function updateCounter(){
+  document.getElementById('sel-counter').textContent = `${selectedDates.size} datas selecionadas`;
+}
+
+function saveEvents(){
+  const desc = document.getElementById('ev-desc').value.trim();
+  const professional = document.getElementById('ev-professional').value;
+  const period = document.getElementById('ev-period').value;
+  if(!desc){ toast('Informe a descrição','warning'); return; }
+  if(!professional){ toast('Selecione o profissional','warning'); return; }
+  if(selectedDates.size===0){ toast('Selecione ao menos uma data','warning'); return; }
+  const updates = {};
+  selectedDates.forEach(date=>{
+    const ref = eventsRef.push();
+    updates[ref.key] = { date, period, description: desc, professional };
+  });
+  eventsRef.update(updates)
+    .then(()=>{ toast(`${selectedDates.size} evento(s) criado(s)`,'success'); hide('add-modal'); })
+    .catch(()=>toast('Erro ao salvar eventos','error'));
+}
+
+/* ============ Grouped Modal ============ */
+function openGroupedModal(y, m){
+  document.getElementById('grouped-title').textContent = `Eventos — ${MONTH_NAMES[m]} ${y}`;
+  const prefix = `${y}-${pad(m+1)}`;
+  const list = visibleEvents().filter(e=>e.date.startsWith(prefix));
+  renderGroupedList('grouped-list', list);
+  show('grouped-modal');
+}
+
+function renderGroupedList(containerId, list){
+  const cont = document.getElementById(containerId);
+  cont.innerHTML = '';
+  if(list.length===0){ cont.innerHTML = '<p style="color:var(--gray)">Nenhum evento.</p>'; return; }
+  // group by description + professional
+  const groups = {};
+  list.forEach(e=>{
+    const k = e.description + ' || ' + e.professional;
+    (groups[k]=groups[k]||[]).push(e);
+  });
+  Object.entries(groups).forEach(([k, evs])=>{
+    const [desc, prof] = k.split(' || ');
+    const group = document.createElement('div'); group.className='group';
+    const head = document.createElement('div'); head.className='group-head';
+    const gcb = document.createElement('input'); gcb.type='checkbox'; gcb.className='checkbox-lg group-cb';
+    const title = document.createElement('div'); title.className='g-title'; title.textContent = desc;
+    const meta = document.createElement('div'); meta.className='g-meta'; meta.textContent = `${prof} · ${evs.length} data(s)`;
+    const datesCont = document.createElement('div'); datesCont.className='event-dates-container';
+
+    gcb.onclick = (e)=>{ e.stopPropagation(); datesCont.querySelectorAll('.row-cb').forEach(cb=>cb.checked=gcb.checked); };
+    head.onclick = ()=> datesCont.classList.toggle('expanded');
+    head.appendChild(gcb); head.appendChild(title); head.appendChild(meta);
+
+    evs.sort((a,b)=>a.date.localeCompare(b.date)).forEach(ev=>{
+      const row = document.createElement('div'); row.className='date-row';
+      const cb = document.createElement('input'); cb.type='checkbox'; cb.className='checkbox-lg row-cb'; cb.dataset.id=ev.id;
+      cb.onclick = e=>e.stopPropagation();
+      const dt = parseIso(ev.date);
+      const label = document.createElement('span');
+      label.textContent = `${pad(dt.getDate())}/${pad(dt.getMonth()+1)} (${WEEKDAY_SHORT[dt.getDay()]})`;
+      const badge = document.createElement('span'); badge.className=`badge ${ev.period}`; badge.textContent=PERIOD_LABEL[ev.period];
+      row.appendChild(cb); row.appendChild(label); row.appendChild(badge);
+      datesCont.appendChild(row);
+    });
+    group.appendChild(head); group.appendChild(datesCont);
+    cont.appendChild(group);
+  });
+}
+
+function collectChecked(containerId){
+  return Array.from(document.querySelectorAll(`#${containerId} .row-cb:checked`)).map(cb=>cb.dataset.id);
+}
+function batchDelete(ids, modalId){
+  if(ids.length===0){ toast('Nenhum evento selecionado','warning'); return; }
+  if(!confirm(`Excluir ${ids.length} evento(s)? Esta ação não pode ser desfeita.`)) return;
+  const updates = {};
+  ids.forEach(id=>updates[id]=null);
+  eventsRef.update(updates)
+    .then(()=>{ toast(`${ids.length} evento(s) excluído(s)`,'success'); if(modalId) hide(modalId); })
+    .catch(()=>toast('Erro ao excluir','error'));
+}
+
+/* ============ Manage Modal ============ */
+function openManageModal(){
+  refreshManageList();
+  show('manage-modal');
+}
+function refreshManageList(){
+  const f = document.getElementById('manage-filter').value;
+  const list = Object.entries(events).map(([id,e])=>({id,...e}))
+    .filter(e=>!f || e.professional===f);
+  renderGroupedList('manage-list', list);
+}
+
+/* ============ Advanced Print ============ */
+function openPrintModal(){
+  const now = new Date();
+  const sm = `${now.getFullYear()}-${pad(now.getMonth()+1)}`;
+  const endD = new Date(now.getFullYear(), now.getMonth()+11, 1);
+  document.getElementById('print-start').value = sm;
+  document.getElementById('print-end').value = `${endD.getFullYear()}-${pad(endD.getMonth()+1)}`;
+  show('print-modal');
+}
+function doPrint(){
+  const prof = document.getElementById('print-professional').value;
+  const start = document.getElementById('print-start').value;
+  const end = document.getElementById('print-end').value;
+  if(!start || !end){ toast('Selecione o intervalo de meses','warning'); return; }
+  // temporarily apply filter/minimize for print
+  const prevFilter = currentFilter;
+  const prevMin = new Set(minimizedMonths);
+  currentFilter = prof;
+  document.getElementById('filter-professional').value = prof;
+  // minimize months outside range
+  minimizedMonths = new Set();
+  const now = new Date();
+  for(let i=0;i<12;i++){
+    const m=(now.getMonth()+i)%12, y=now.getFullYear()+Math.floor((now.getMonth()+i)/12);
+    const k=`${y}-${pad(m+1)}`;
+    if(k<start || k>end) minimizedMonths.add(monthKey(y,m));
+  }
+  renderCalendar();
+  hide('print-modal');
+  setTimeout(()=>{
+    window.print();
+    currentFilter = prevFilter;
+    document.getElementById('filter-professional').value = prevFilter;
+    minimizedMonths = prevMin;
+    renderCalendar();
+  }, 200);
+}
+
+/* ============ Modal show/hide ============ */
+function show(id){ document.getElementById(id).classList.remove('hidden'); }
+function hide(id){ document.getElementById(id).classList.add('hidden'); }
+
+/* ============ Setup ============ */
+function setupEventListeners(){
+  // filter
+  const filterSel = document.getElementById('filter-professional');
+  fillProfessionalSelect(filterSel, true);
+  filterSel.addEventListener('change', ()=>{ currentFilter = filterSel.value; renderCalendar(); });
+
+  // selects in modals
+  fillProfessionalSelect(document.getElementById('ev-professional'), true, 'Selecione...');
+  document.getElementById('ev-professional').querySelector('option').textContent='Selecione...';
+  fillProfessionalSelect(document.getElementById('manage-filter'), true);
+  fillProfessionalSelect(document.getElementById('print-professional'), true);
+
+  // auth
+  document.getElementById('auth-btn').addEventListener('click', ()=> authenticated ? logout() : openAuthModal());
+  document.getElementById('auth-confirm').addEventListener('click', doAuth);
+  document.getElementById('auth-code').addEventListener('keydown', e=>{ if(e.key==='Enter') doAuth(); });
+
+  // add event
+  document.getElementById('add-event-btn').addEventListener('click', openAddModal);
+  document.getElementById('mini-prev').addEventListener('click', ()=>{ miniDate.setMonth(miniDate.getMonth()-1); renderMiniCal(); });
+  document.getElementById('mini-next').addEventListener('click', ()=>{ miniDate.setMonth(miniDate.getMonth()+1); renderMiniCal(); });
+  document.querySelectorAll('.weekday-quick button').forEach(b=>{
+    b.addEventListener('click', ()=>selectWeekdayInMonth(parseInt(b.dataset.weekday)));
+  });
+  document.getElementById('select-weekdays').addEventListener('click', selectBusinessDays);
+  document.getElementById('clear-selection').addEventListener('click', ()=>{
+    selectedDates.clear(); rangeFirst=null; renderMiniCal(); updateCounter();
+  });
+  document.getElementById('range-mode-btn').addEventListener('click', (e)=>{
+    rangeMode = !rangeMode; rangeFirst=null;
+    e.target.classList.toggle('accent', rangeMode);
+    renderMiniCal();
+    toast(rangeMode? 'Modo intervalo: clique data inicial e final':'Modo intervalo desativado','warning');
+  });
+  document.getElementById('save-events').addEventListener('click', saveEvents);
+
+  // manage
+  document.getElementById('manage-btn').addEventListener('click', openManageModal);
+  document.getElementById('manage-filter').addEventListener('change', refreshManageList);
+  document.getElementById('manage-delete-selected').addEventListener('click', ()=> batchDelete(collectChecked('manage-list'), 'manage-modal'));
+
+  // grouped
+  document.getElementById('grouped-delete-selected').addEventListener('click', ()=> batchDelete(collectChecked('grouped-list'), 'grouped-modal'));
+
+  // select / deselect all
+  document.querySelectorAll('[data-select-all]').forEach(b=>{
+    const target = b.dataset.selectAll === 'grouped' ? 'grouped-list' : 'manage-list';
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll(`#${target} .row-cb, #${target} .group-cb`).forEach(cb=>cb.checked=true);
+    });
+  });
+  document.querySelectorAll('[data-deselect-all]').forEach(b=>{
+    const target = b.dataset.deselectAll === 'grouped' ? 'grouped-list' : 'manage-list';
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll(`#${target} .row-cb, #${target} .group-cb`).forEach(cb=>cb.checked=false);
+    });
+  });
+
+  // close buttons / overlay click
+  document.querySelectorAll('[data-close]').forEach(b=>{
+    b.addEventListener('click', ()=> b.closest('.overlay').classList.add('hidden'));
+  });
+  document.querySelectorAll('.overlay').forEach(ov=>{
+    ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.add('hidden'); });
+  });
+
+  // print button (single listener — duplicate removed)
+  document.getElementById('print-button').addEventListener('click', openPrintModal);
+  document.getElementById('print-confirm').addEventListener('click', doPrint);
+}
+
+setupEventListeners();
+</script>
+</body>
+</html>
