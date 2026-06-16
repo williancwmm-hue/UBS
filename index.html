@@ -1,453 +1,702 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agenda UBS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
-:root {
-  --primary: #2c3e50;
-  --primary-light: #34495e;
-  --secondary: #3498db;
-  --secondary-dark: #2980b9;
-  --accent: #27ae60;
-  --accent-dark: #219a52;
-  --danger: #e74c3c;
-  --danger-dark: #c0392b;
-  --light: #f8f9fa;
-  --gray: #95a5a6;
-  --border: #e1e5e9;
-  --today: #fffde7;
-  --weekend: #f9f9f9;
-  --shadow: rgba(0,0,0,0.08);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
+/* =====================================================
+   Agenda UBS — estilos isolados com prefixo ubs-
+   ===================================================== */
+#ubs-agenda {
   font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-  background: var(--light);
-  color: var(--primary);
-  padding-bottom: 60px;
+  font-size: 14px;
+  color: #2c3e50;
+  line-height: 1.5;
+  background: #f0f4f8;
+  padding: 0 0 80px;
 }
-header {
-  background: var(--primary);
+#ubs-agenda *, #ubs-agenda *::before, #ubs-agenda *::after {
+  box-sizing: border-box;
+}
+
+/* ---- Cabeçalho ---- */
+#ubs-header {
+  background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
   color: #fff;
   padding: 14px 20px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.25);
   position: sticky;
   top: 0;
   z-index: 50;
-  box-shadow: 0 2px 8px var(--shadow);
 }
-header h1 { font-size: 20px; margin-right: auto; }
-header .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-select, input, button { font-family: inherit; font-size: 14px; }
-button {
+#ubs-header h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#ubs-header h1 i { color: #3498db; }
+.ubs-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* ---- Botões ---- */
+.ubs-btn {
   cursor: pointer;
   border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
-  background: var(--secondary);
-  color: #fff;
-  transition: background .15s, transform .05s;
-}
-button:hover { background: var(--secondary-dark); }
-button:active { transform: scale(.97); }
-button.accent { background: var(--accent); }
-button.accent:hover { background: var(--accent-dark); }
-button.danger { background: var(--danger); }
-button.danger:hover { background: var(--danger-dark); }
-button.ghost { background: var(--primary-light); }
-button.ghost:hover { background: #2c3e50; }
-button.small { padding: 5px 10px; font-size: 12px; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-select, input[type=text], input[type=password] {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--primary);
-}
-.hidden { display: none !important; }
-
-#calendar { padding: 16px; display: flex; flex-direction: column; gap: 24px; }
-.month {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 2px 10px var(--shadow);
-  overflow: hidden;
-}
-.month-header {
-  background: var(--primary-light);
-  color: #fff;
-  padding: 10px 16px;
-  font-size: 17px;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-size: 13px;
   font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: #3498db;
+  transition: background .18s, transform .08s, box-shadow .18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.ubs-btn:hover { background: #2980b9; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+.ubs-btn:active { transform: scale(.97); }
+.ubs-btn.accent { background: #27ae60; }
+.ubs-btn.accent:hover { background: #219a52; }
+.ubs-btn.danger { background: #e74c3c; }
+.ubs-btn.danger:hover { background: #c0392b; }
+.ubs-btn.ghost { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); }
+.ubs-btn.ghost:hover { background: rgba(255,255,255,0.22); }
+.ubs-btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+.ubs-btn.outline { background: transparent; border: 1px solid #3498db; color: #3498db; box-shadow: none; }
+.ubs-btn.outline:hover { background: #3498db; color: #fff; }
+.ubs-btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+/* ---- Selects / Inputs ---- */
+.ubs-select, .ubs-input {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 11px;
+  border: 1px solid #d1dce8;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  appearance: none;
+  cursor: pointer;
+  transition: border .15s, background .15s;
+}
+.ubs-select:focus, .ubs-input:focus { outline: none; border-color: #3498db; background: rgba(255,255,255,0.22); }
+.ubs-select option { color: #2c3e50; background: #fff; }
+
+/* ---- Calendário ---- */
+#ubs-calendar { padding: 18px; display: flex; flex-direction: column; gap: 22px; }
+
+.ubs-month {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+}
+.ubs-month:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.11); }
+
+.ubs-month-header {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  color: #fff;
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.month-header .month-actions { display: flex; gap: 6px; }
-.weekdays {
+.ubs-month-header .ubs-mh-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.ubs-month-actions { display: flex; gap: 6px; }
+
+.ubs-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: var(--light);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--gray);
+  background: #f7fafc;
+  border-bottom: 1px solid #e8ecf0;
+}
+.ubs-weekdays div {
   text-align: center;
-}
-.weekdays div { padding: 6px 0; }
-.days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-.day {
-  min-height: 92px;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding: 4px;
-  position: relative;
-  font-size: 12px;
-}
-.day.empty { background: #fafafa; }
-.day.weekend { background: var(--weekend); }
-.day.today { background: var(--today); }
-.day .num { font-weight: 600; color: var(--gray); }
-.day.today .num { color: var(--danger); }
-.event {
-  margin-top: 3px;
-  padding: 3px 5px;
-  border-radius: 4px;
+  padding: 7px 0;
   font-size: 11px;
+  font-weight: 700;
+  color: #8899a8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ubs-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.ubs-day {
+  min-height: 96px;
+  border-right: 1px solid #edf1f5;
+  border-bottom: 1px solid #edf1f5;
+  padding: 5px;
+  position: relative;
+}
+.ubs-day.empty { background: #fafbfc; }
+.ubs-day.weekend { background: #f8f9fa; }
+.ubs-day.today { background: #fffde7; }
+.ubs-day.today .ubs-day-num { color: #e74c3c; }
+.ubs-day-num { font-size: 13px; font-weight: 700; color: #95a5a6; margin-bottom: 4px; display: block; }
+
+.ubs-event {
+  margin-top: 3px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
   color: #fff;
   cursor: grab;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: filter .12s;
 }
-.event.morning { background: var(--secondary); }
-.event.afternoon { background: var(--accent); }
-.event.integral { background: var(--primary-light); }
-.event.dragover { outline: 2px dashed var(--secondary); }
-.day.dropzone { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.ubs-event:hover { filter: brightness(1.12); }
+.ubs-event.morning { background: linear-gradient(90deg, #2980b9, #3498db); }
+.ubs-event.afternoon { background: linear-gradient(90deg, #16a085, #27ae60); }
+.ubs-event.integral { background: linear-gradient(90deg, #8e44ad, #9b59b6); }
+.ubs-day.ubs-dropzone { outline: 2px dashed #27ae60; outline-offset: -2px; }
 
-/* Modals */
-.overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,.45);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 100; padding: 16px;
+/* ---- Barra de meses minimizados ---- */
+#ubs-min-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  z-index: 40;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
 }
-.modal {
+#ubs-min-bar:empty { display: none; }
+.ubs-chip {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  padding: 5px 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background .15s;
+}
+.ubs-chip:hover { background: rgba(52,152,219,0.5); }
+
+/* ---- Overlays / Modais ---- */
+.ubs-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,20,35,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+  backdrop-filter: blur(3px);
+}
+.ubs-overlay.hidden { display: none !important; }
+
+.ubs-modal {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 14px;
   width: 100%;
-  max-width: 720px;
+  max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
 }
-.modal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; background: #fff; z-index: 2;
+.ubs-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e8ecf0;
+  background: #f7fafc;
+  border-radius: 14px 14px 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
-.modal-head h2 { font-size: 18px; }
-.modal-head .close { background: transparent; color: var(--gray); font-size: 22px; padding: 0 6px; }
-.modal-head .close:hover { color: var(--danger); }
-.modal-body { padding: 18px; }
-.modal-foot {
-  padding: 14px 18px; border-top: 1px solid var(--border);
-  display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;
-  position: sticky; bottom: 0; background: #fff;
+.ubs-modal-head h2 { font-size: 17px; font-weight: 700; color: #2c3e50; display: flex; align-items: center; gap: 8px; }
+.ubs-modal-head h2 i { color: #3498db; }
+.ubs-close-btn {
+  background: #edf0f5;
+  border: none;
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: #7f8c8d;
+  font-size: 15px;
+  transition: background .15s, color .15s;
 }
-.field { margin-bottom: 14px; }
-.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-.field input, .field select, .field textarea {
-  width: 100%; padding: 9px 10px; border: 1px solid var(--border);
-  border-radius: 6px;
-}
-.btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.weekday-quick { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
-.weekday-quick button { background: var(--gray); }
-.weekday-quick button:hover { background: var(--primary-light); }
+.ubs-close-btn:hover { background: #e74c3c; color: #fff; }
 
-.mini-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.mini-nav h3 { font-size: 15px; }
-.mini-cal { }
-.mini-weekdays, .mini-days { display:grid; grid-template-columns: repeat(7,1fr); }
-.mini-weekdays div { text-align:center; font-size:11px; font-weight:600; color:var(--gray); padding:4px 0; }
-.mini-day {
-  text-align:center; padding:8px 0; border-radius:6px; cursor:pointer;
-  font-size:13px; margin:2px; user-select:none;
+.ubs-modal-body { padding: 20px; flex: 1; overflow-y: auto; }
+.ubs-modal-foot {
+  padding: 14px 20px;
+  border-top: 1px solid #e8ecf0;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  background: #f7fafc;
+  border-radius: 0 0 14px 14px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
 }
-.mini-day.empty { cursor: default; }
-.mini-day.weekend { color: var(--gray); }
-.mini-day.selected { background: var(--secondary); color:#fff; font-weight:700; }
-.mini-day.range-start, .mini-day.range-end { background: var(--accent); color:#fff; }
-.mini-day:not(.empty):not(.selected):hover { background: var(--light); }
-.counter { font-weight:600; color: var(--secondary-dark); margin: 8px 0; }
 
-/* Grouped / manage list */
-.group {
-  border: 1px solid var(--border);
+/* ---- Campos do formulário ---- */
+.ubs-field { margin-bottom: 16px; }
+.ubs-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #7f8c8d;
+  margin-bottom: 6px;
+}
+.ubs-field input, .ubs-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dde3ea;
   border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #2c3e50;
+  transition: border .15s, box-shadow .15s;
+}
+.ubs-field input:focus, .ubs-field select:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+
+/* ---- Mini-calendário (modal adicionar) ---- */
+.ubs-mini-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  background: #f7fafc;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.ubs-mini-nav span { font-size: 15px; font-weight: 700; color: #2c3e50; }
+
+.ubs-quick-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+.ubs-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  background: #f7fafc;
+  border-radius: 10px;
+  padding: 10px;
+}
+.ubs-mini-wday {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #aab3bc;
+  padding: 4px 0;
+  text-transform: uppercase;
+}
+.ubs-mini-day {
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  user-select: none;
+  transition: background .12s, color .12s;
+  color: #2c3e50;
+}
+.ubs-mini-day.empty { cursor: default; }
+.ubs-mini-day.weekend { color: #95a5a6; }
+.ubs-mini-day:not(.empty):hover { background: #edf4fc; }
+.ubs-mini-day.selected { background: #3498db; color: #fff; font-weight: 700; }
+.ubs-mini-day.range-a, .ubs-mini-day.range-b { background: #27ae60; color: #fff; }
+.ubs-mini-day.today-mark { font-weight: 800; text-decoration: underline; }
+
+.ubs-counter {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3498db;
+  margin: 10px 0 0;
+  padding: 8px;
+  background: #edf4fc;
+  border-radius: 8px;
+}
+
+/* ---- Grupos de eventos (modal resumo / gerenciar) ---- */
+.ubs-group {
+  border: 1px solid #e0e7ef;
+  border-radius: 10px;
   margin-bottom: 10px;
   overflow: hidden;
+  transition: box-shadow .2s;
 }
-.group-head {
-  display:flex; align-items:center; gap:10px;
-  padding: 10px 12px; background: var(--light); cursor: pointer;
+.ubs-group:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+.ubs-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: #f7fafc;
+  cursor: pointer;
+  transition: background .12s;
 }
-.group-head .g-title { font-weight:600; flex:1; }
-.group-head .g-meta { font-size:12px; color: var(--gray); }
-.event-dates-container { display: none; padding: 6px 12px 10px; }
-.event-dates-container.expanded { display: block; }
-.date-row {
-  display:flex; align-items:center; gap:10px; padding:5px 0;
-  border-bottom: 1px dashed var(--border); font-size:13px;
+.ubs-group-head:hover { background: #edf4fc; }
+.ubs-group-title { font-weight: 700; color: #2c3e50; flex: 1; font-size: 14px; }
+.ubs-group-meta { font-size: 11px; color: #95a5a6; white-space: nowrap; }
+.ubs-dates-cont { display: none; padding: 8px 14px 12px; }
+.ubs-dates-cont.expanded { display: block; }
+.ubs-date-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #e8ecf0;
+  font-size: 13px;
 }
-.date-row:last-child { border-bottom:none; }
-.date-row .badge {
-  font-size:11px; padding:2px 7px; border-radius:10px; color:#fff;
+.ubs-date-row:last-child { border-bottom: none; }
+.ubs-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
-.badge.morning { background: var(--secondary); }
-.badge.afternoon { background: var(--accent); }
-.badge.integral { background: var(--primary-light); }
+.ubs-badge.morning { background: #3498db; }
+.ubs-badge.afternoon { background: #27ae60; }
+.ubs-badge.integral { background: #9b59b6; }
 
-/* Minimized past months bar */
-#minimized-bar {
-  position: fixed; bottom: 0; left:0; right:0;
-  background: var(--primary); color:#fff;
-  display:flex; gap:8px; padding:8px 12px; overflow-x:auto; z-index:40;
-}
-#minimized-bar:empty { display:none; }
-#minimized-bar .chip {
-  background: var(--primary-light); padding:5px 12px; border-radius:20px;
-  cursor:pointer; font-size:13px; white-space:nowrap;
-}
-#minimized-bar .chip:hover { background: var(--secondary); }
+/* ---- Checkbox ---- */
+.ubs-cb { width: 17px; height: 17px; cursor: pointer; accent-color: #3498db; flex-shrink: 0; }
 
-/* Context menu */
-#context-menu {
-  position: fixed; background:#fff; border:1px solid var(--border);
-  border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.2); z-index:200;
-  overflow:hidden; min-width:140px;
-}
-#context-menu div { padding:9px 14px; cursor:pointer; font-size:14px; }
-#context-menu div:hover { background: var(--light); }
-#context-menu div.del { color: var(--danger); }
+/* ---- Btn-row ---- */
+.ubs-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 
-/* Toasts */
-#toasts {
-  position: fixed; top: 16px; right: 16px; z-index: 500;
-  display:flex; flex-direction:column; gap:10px;
+/* ---- Context menu ---- */
+#ubs-ctx-menu {
+  position: fixed;
+  background: #fff;
+  border: 1px solid #e0e7ef;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+  z-index: 200;
+  overflow: hidden;
+  min-width: 150px;
 }
-.toast {
-  padding: 12px 18px; border-radius: 8px; color:#fff; font-size:14px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.2); min-width: 240px;
-  animation: slidein .25s ease;
+#ubs-ctx-menu.hidden { display: none; }
+.ubs-ctx-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2c3e50;
+  transition: background .12s;
 }
-.toast.success { background: var(--accent); }
-.toast.error { background: var(--danger); }
-.toast.warning { background: #f39c12; }
-@keyframes slidein { from { transform: translateX(120%); opacity:0; } to { transform:none; opacity:1; } }
-.toast.out { animation: slideout .25s ease forwards; }
-@keyframes slideout { to { transform: translateX(120%); opacity:0; } }
+.ubs-ctx-item:hover { background: #f7fafc; }
+.ubs-ctx-item.del { color: #e74c3c; }
+.ubs-ctx-item.del:hover { background: #fdf3f2; }
 
-.checkbox-lg { width:18px; height:18px; cursor:pointer; }
+/* ---- Toasts ---- */
+#ubs-toasts {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.ubs-toast {
+  padding: 12px 18px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  min-width: 230px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: ubsSlidein .25s ease;
+}
+.ubs-toast.success { background: linear-gradient(90deg, #1e8449, #27ae60); }
+.ubs-toast.error   { background: linear-gradient(90deg, #a93226, #e74c3c); }
+.ubs-toast.warning { background: linear-gradient(90deg, #d68910, #f39c12); }
+.ubs-toast.out { animation: ubsSlideout .25s ease forwards; }
+@keyframes ubsSlidein  { from { transform: translateX(120%); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes ubsSlideout { to   { transform: translateX(120%); opacity:0; } }
 
+/* ---- Utilidade ---- */
+.ubs-hidden { display: none !important; }
+.ubs-divider { height: 1px; background: #e8ecf0; margin: 12px 0; }
+
+/* ---- Impressão ---- */
 @media print {
-  header, #minimized-bar, .month-actions, #toasts { display:none !important; }
-  .month { break-inside: avoid; box-shadow:none; }
+  #ubs-header, #ubs-min-bar, .ubs-month-actions, #ubs-toasts { display:none !important; }
+  .ubs-month { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
 }
 </style>
-</head>
-<body>
 
-<header>
-  <h1>Agenda UBS</h1>
-  <div class="controls">
-    <select id="filter-professional">
-      <option value="">Todos os profissionais</option>
-    </select>
-    <button id="add-event-btn" class="accent hidden">+ Adicionar Evento</button>
-    <button id="manage-btn" class="ghost hidden" title="Gerenciar Eventos">&#9881; Gerenciar Eventos</button>
-    <button id="print-button" class="ghost">&#128424; Imprimir</button>
-    <button id="auth-btn">Entrar</button>
-  </div>
-</header>
+<!-- =====================================================
+     Agenda UBS — estrutura HTML
+     ===================================================== -->
+<div id="ubs-agenda">
 
-<div id="calendar"></div>
-<div id="minimized-bar"></div>
-
-<div id="context-menu" class="hidden"></div>
-<div id="toasts"></div>
-
-<!-- Auth Modal -->
-<div id="auth-modal" class="overlay hidden">
-  <div class="modal" style="max-width:360px">
-    <div class="modal-head"><h2>Autenticação</h2><button class="close" data-close>&times;</button></div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Código de acesso</label>
-        <input type="password" id="auth-code" placeholder="Digite o código">
-      </div>
+  <header id="ubs-header">
+    <h1><i class="fas fa-calendar-alt"></i> Agenda UBS</h1>
+    <div class="ubs-controls">
+      <select id="ubs-filter-pro" class="ubs-select"></select>
+      <button id="ubs-add-btn" class="ubs-btn accent ubs-hidden">
+        <i class="fas fa-plus"></i> Adicionar Evento
+      </button>
+      <button id="ubs-manage-btn" class="ubs-btn ghost ubs-hidden">
+        <i class="fas fa-cog"></i> Gerenciar
+      </button>
+      <button id="ubs-print-btn" class="ubs-btn ghost">
+        <i class="fas fa-print"></i> Imprimir
+      </button>
+      <button id="ubs-auth-btn" class="ubs-btn ghost">
+        <i class="fas fa-lock"></i> Entrar
+      </button>
     </div>
-    <div class="modal-foot">
-      <button class="ghost" data-close>Cancelar</button>
-      <button class="accent" id="auth-confirm">Entrar</button>
-    </div>
-  </div>
-</div>
+  </header>
 
-<!-- Add Event Modal -->
-<div id="add-modal" class="overlay hidden">
-  <div class="modal">
-    <div class="modal-head"><h2>Adicionar Evento</h2><button class="close" data-close>&times;</button></div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Descrição</label>
-        <input type="text" id="ev-desc" placeholder="Ex: Vacinação">
-      </div>
-      <div class="field">
-        <label>Profissional</label>
-        <select id="ev-professional"></select>
-      </div>
-      <div class="field">
-        <label>Período</label>
-        <select id="ev-period">
-          <option value="morning">Manhã</option>
-          <option value="afternoon">Tarde</option>
-          <option value="integral">Integral</option>
-        </select>
-      </div>
+  <div id="ubs-calendar"></div>
+  <div id="ubs-min-bar"></div>
+  <div id="ubs-ctx-menu" class="hidden"></div>
+  <div id="ubs-toasts"></div>
 
-      <div class="mini-nav">
-        <button class="small ghost" id="mini-prev">&#8592;</button>
-        <h3 id="mini-title"></h3>
-        <button class="small ghost" id="mini-next">&#8594;</button>
+  <!-- Modal: Autenticação -->
+  <div id="ubs-auth-modal" class="ubs-overlay hidden">
+    <div class="ubs-modal" style="max-width:380px">
+      <div class="ubs-modal-head">
+        <h2><i class="fas fa-lock"></i> Autenticação</h2>
+        <button class="ubs-close-btn" data-ubs-close><i class="fas fa-times"></i></button>
       </div>
-
-      <div class="weekday-quick">
-        <button class="small" data-weekday="1">Todos Seg</button>
-        <button class="small" data-weekday="2">Todos Ter</button>
-        <button class="small" data-weekday="3">Todos Qua</button>
-        <button class="small" data-weekday="4">Todos Qui</button>
-        <button class="small" data-weekday="5">Todos Sex</button>
-      </div>
-      <div class="btn-row">
-        <button class="small accent" id="select-weekdays">Selecionar dias úteis do mês</button>
-        <button class="small" id="range-mode-btn">Selecionar Semana</button>
-        <button class="small danger" id="clear-selection">Limpar Seleção</button>
-      </div>
-
-      <div class="mini-cal">
-        <div class="mini-weekdays">
-          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+      <div class="ubs-modal-body">
+        <div class="ubs-field">
+          <label>Código de acesso</label>
+          <input type="password" id="ubs-auth-code" placeholder="Digite o código de acesso">
         </div>
-        <div class="mini-days" id="mini-days"></div>
       </div>
-
-      <div class="counter" id="sel-counter">0 datas selecionadas</div>
-    </div>
-    <div class="modal-foot">
-      <button class="ghost" data-close>Cancelar</button>
-      <button class="accent" id="save-events">Salvar Eventos</button>
+      <div class="ubs-modal-foot">
+        <button class="ubs-btn outline" data-ubs-close>Cancelar</button>
+        <button class="ubs-btn accent" id="ubs-auth-confirm">
+          <i class="fas fa-unlock"></i> Entrar
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Grouped Events Modal -->
-<div id="grouped-modal" class="overlay hidden">
-  <div class="modal">
-    <div class="modal-head"><h2 id="grouped-title">Eventos</h2><button class="close" data-close>&times;</button></div>
-    <div class="modal-body">
-      <div class="btn-row">
-        <button class="small" data-select-all="grouped">Selecionar Todos</button>
-        <button class="small ghost" data-deselect-all="grouped">Desmarcar Todos</button>
+  <!-- Modal: Adicionar Evento -->
+  <div id="ubs-add-modal" class="ubs-overlay hidden">
+    <div class="ubs-modal">
+      <div class="ubs-modal-head">
+        <h2><i class="fas fa-plus-circle"></i> Adicionar Eventos</h2>
+        <button class="ubs-close-btn" data-ubs-close><i class="fas fa-times"></i></button>
       </div>
-      <div id="grouped-list"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="ghost" data-close>Fechar</button>
-      <button class="danger" id="grouped-delete-selected">Excluir Selecionados</button>
+      <div class="ubs-modal-body">
+        <div class="ubs-field">
+          <label>Descrição do evento</label>
+          <input type="text" id="ubs-ev-desc" placeholder="Ex: Vacinação contra gripe">
+        </div>
+        <div class="ubs-field">
+          <label>Profissional</label>
+          <select id="ubs-ev-pro"></select>
+        </div>
+        <div class="ubs-field">
+          <label>Período</label>
+          <select id="ubs-ev-period">
+            <option value="morning">Manha</option>
+            <option value="afternoon">Tarde</option>
+            <option value="integral">Integral (dia todo)</option>
+          </select>
+        </div>
+
+        <div class="ubs-mini-nav">
+          <button class="ubs-btn sm ghost" id="ubs-mini-prev"><i class="fas fa-chevron-left"></i></button>
+          <span id="ubs-mini-title"></span>
+          <button class="ubs-btn sm ghost" id="ubs-mini-next"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+        <div class="ubs-quick-btns">
+          <button class="ubs-btn sm" data-ubs-wd="1">Todos Seg</button>
+          <button class="ubs-btn sm" data-ubs-wd="2">Todos Ter</button>
+          <button class="ubs-btn sm" data-ubs-wd="3">Todos Qua</button>
+          <button class="ubs-btn sm" data-ubs-wd="4">Todos Qui</button>
+          <button class="ubs-btn sm" data-ubs-wd="5">Todos Sex</button>
+        </div>
+        <div class="ubs-btn-row">
+          <button class="ubs-btn sm accent" id="ubs-sel-work">
+            <i class="fas fa-calendar-check"></i> Dias uteis do mes
+          </button>
+          <button class="ubs-btn sm" id="ubs-range-btn">
+            <i class="fas fa-arrows-alt-h"></i> Selecionar intervalo
+          </button>
+          <button class="ubs-btn sm danger" id="ubs-clear-sel">
+            <i class="fas fa-eraser"></i> Limpar selecao
+          </button>
+        </div>
+
+        <div class="ubs-mini-grid" id="ubs-mini-grid"></div>
+        <div class="ubs-counter" id="ubs-sel-count">0 datas selecionadas</div>
+      </div>
+      <div class="ubs-modal-foot">
+        <button class="ubs-btn outline" data-ubs-close>Cancelar</button>
+        <button class="ubs-btn accent" id="ubs-save-ev">
+          <i class="fas fa-save"></i> Salvar Eventos
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Manage Modal -->
-<div id="manage-modal" class="overlay hidden">
-  <div class="modal">
-    <div class="modal-head"><h2>Gerenciar Eventos</h2><button class="close" data-close>&times;</button></div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Filtrar por profissional</label>
-        <select id="manage-filter"></select>
+  <!-- Modal: Resumo do Mes -->
+  <div id="ubs-grouped-modal" class="ubs-overlay hidden">
+    <div class="ubs-modal">
+      <div class="ubs-modal-head">
+        <h2><i class="fas fa-list-alt"></i> <span id="ubs-grouped-title">Eventos</span></h2>
+        <button class="ubs-close-btn" data-ubs-close><i class="fas fa-times"></i></button>
       </div>
-      <div class="btn-row">
-        <button class="small" data-select-all="manage">Selecionar Todos</button>
-        <button class="small ghost" data-deselect-all="manage">Desmarcar Todos</button>
+      <div class="ubs-modal-body">
+        <div class="ubs-btn-row">
+          <button class="ubs-btn sm" data-ubs-selall="ubs-grouped-list">
+            <i class="fas fa-check-double"></i> Selecionar todos
+          </button>
+          <button class="ubs-btn sm ghost" data-ubs-deselall="ubs-grouped-list">
+            <i class="fas fa-times"></i> Desmarcar todos
+          </button>
+        </div>
+        <div id="ubs-grouped-list"></div>
       </div>
-      <div id="manage-list"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="ghost" data-close>Fechar</button>
-      <button class="danger" id="manage-delete-selected">Excluir Selecionados</button>
+      <div class="ubs-modal-foot">
+        <button class="ubs-btn outline" data-ubs-close>Fechar</button>
+        <button class="ubs-btn danger" id="ubs-grouped-del">
+          <i class="fas fa-trash"></i> Excluir selecionados
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Advanced Print Modal -->
-<div id="print-modal" class="overlay hidden">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-head"><h2>Opções de Impressão</h2><button class="close" data-close>&times;</button></div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Profissional</label>
-        <select id="print-professional"></select>
+  <!-- Modal: Gerenciar Eventos -->
+  <div id="ubs-manage-modal" class="ubs-overlay hidden">
+    <div class="ubs-modal">
+      <div class="ubs-modal-head">
+        <h2><i class="fas fa-cog"></i> Gerenciar Eventos</h2>
+        <button class="ubs-close-btn" data-ubs-close><i class="fas fa-times"></i></button>
       </div>
-      <div class="field">
-        <label>Mês inicial</label>
-        <input type="month" id="print-start">
+      <div class="ubs-modal-body">
+        <div class="ubs-field">
+          <label>Filtrar por profissional</label>
+          <select id="ubs-manage-filter"></select>
+        </div>
+        <div class="ubs-btn-row">
+          <button class="ubs-btn sm" data-ubs-selall="ubs-manage-list">
+            <i class="fas fa-check-double"></i> Selecionar todos
+          </button>
+          <button class="ubs-btn sm ghost" data-ubs-deselall="ubs-manage-list">
+            <i class="fas fa-times"></i> Desmarcar todos
+          </button>
+        </div>
+        <div id="ubs-manage-list"></div>
       </div>
-      <div class="field">
-        <label>Mês final</label>
-        <input type="month" id="print-end">
+      <div class="ubs-modal-foot">
+        <button class="ubs-btn outline" data-ubs-close>Fechar</button>
+        <button class="ubs-btn danger" id="ubs-manage-del">
+          <i class="fas fa-trash"></i> Excluir selecionados
+        </button>
       </div>
-    </div>
-    <div class="modal-foot">
-      <button class="ghost" data-close>Cancelar</button>
-      <button class="accent" id="print-confirm">Imprimir</button>
     </div>
   </div>
-</div>
+
+  <!-- Modal: Impressao -->
+  <div id="ubs-print-modal" class="ubs-overlay hidden">
+    <div class="ubs-modal" style="max-width:420px">
+      <div class="ubs-modal-head">
+        <h2><i class="fas fa-print"></i> Opcoes de Impressao</h2>
+        <button class="ubs-close-btn" data-ubs-close><i class="fas fa-times"></i></button>
+      </div>
+      <div class="ubs-modal-body">
+        <div class="ubs-field">
+          <label>Profissional (opcional)</label>
+          <select id="ubs-print-pro"></select>
+        </div>
+        <div class="ubs-field">
+          <label>Mes inicial</label>
+          <input type="month" id="ubs-print-start">
+        </div>
+        <div class="ubs-field">
+          <label>Mes final</label>
+          <input type="month" id="ubs-print-end">
+        </div>
+      </div>
+      <div class="ubs-modal-foot">
+        <button class="ubs-btn outline" data-ubs-close>Cancelar</button>
+        <button class="ubs-btn accent" id="ubs-print-confirm">
+          <i class="fas fa-print"></i> Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ubs-agenda -->
 
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
+(function(){
 /* ============ Firebase ============ */
-const firebaseConfig = {
-  apiKey: "AIzaSyC6ljDKbs74hRR1eqxmTczSn0ksQdtk-T0",
-  authDomain: "calendario-1c576.firebaseapp.com",
-  databaseURL: "https://calendario-1c576-default-rtdb.firebaseio.com",
-  projectId: "calendario-1c576",
-  storageBucket: "calendario-1c576.appspot.com",
-  messagingSenderId: "691098175249",
-  appId: "1:691098175249:web:e113d36645da5b0e75eeb0",
-  measurementId: "G-ELGXV0Y16S"
-};
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey: "AIzaSyC6ljDKbs74hRR1eqxmTczSn0ksQdtk-T0",
+    authDomain: "calendario-1c576.firebaseapp.com",
+    databaseURL: "https://calendario-1c576-default-rtdb.firebaseio.com",
+    projectId: "calendario-1c576",
+    storageBucket: "calendario-1c576.appspot.com",
+    messagingSenderId: "691098175249",
+    appId: "1:691098175249:web:e113d36645da5b0e75eeb0"
+  });
+}
 const db = firebase.database();
-const eventsRef = db.ref('events');
+const evRef = db.ref('events');
 
-/* ============ Constants ============ */
+/* ============ Constantes ============ */
 const PROFESSIONALS = [
   "Ana Claudia Bento Biazi",
   "Cristiano W. M. Monteiro",
@@ -455,517 +704,558 @@ const PROFESSIONALS = [
   "Maria M. Santos",
   "Sandra R. S. Bochi"
 ];
-const PERIOD_LABEL = { morning: "Manhã", afternoon: "Tarde", integral: "Integral" };
-const MONTH_NAMES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-const WEEKDAY_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const PERIOD_LABEL = { morning:"Manha", afternoon:"Tarde", integral:"Integral" };
+const MONTH_NAMES = ["Janeiro","Fevereiro","Marco","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const WD_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sab"];
 const AUTH_CODE = "1234";
 
-/* ============ State ============ */
-let events = {};              // id -> event {date, period, description, professional}
-let authenticated = false;
-let currentFilter = "";
-let selectedDates = new Set();      // 'YYYY-MM-DD'
-let miniDate = new Date();          // visible month in add modal
-let rangeMode = false;
-let rangeFirst = null;
-let minimizedMonths = new Set();    // 'YYYY-M' minimized chips
+/* ============ Estado ============ */
+let ubsEvents = {};
+let ubsAuth = false;
+let ubsFilter = "";
+let ubsSelDates = new Set();
+let ubsMiniDate = new Date();
+let ubsRangeMode = false;
+let ubsRangeFirst = null;
+let ubsMinimized = new Set();
+let ubsDragId = null;
 
 /* ============ Helpers ============ */
 function pad(n){ return String(n).padStart(2,'0'); }
-function isoDate(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
-function parseIso(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
-function todayIso(){ const t=new Date(); return isoDate(t.getFullYear(), t.getMonth(), t.getDate()); }
-function monthKey(y,m){ return `${y}-${m}`; }
+function iso(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
+function parseIso(s){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function todayIso(){ const t=new Date(); return iso(t.getFullYear(),t.getMonth(),t.getDate()); }
+function mkKey(y,m){ return y+'-'+m; }
 
-function toast(msg, type='success'){
+function ubsToast(msg, type){
+  type = type||'success';
+  const icons = {success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle'};
   const el = document.createElement('div');
-  el.className = `toast ${type}`;
-  el.textContent = msg;
-  document.getElementById('toasts').appendChild(el);
-  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 250); }, 3000);
+  el.className = 'ubs-toast '+type;
+  el.innerHTML = '<i class="fas '+icons[type]+'"></i> '+msg;
+  document.getElementById('ubs-toasts').appendChild(el);
+  setTimeout(function(){ el.classList.add('out'); setTimeout(function(){ el.remove(); },260); }, 3000);
 }
 
-function fillProfessionalSelect(sel, includeAll, allLabel){
-  sel.innerHTML = "";
-  if(includeAll){
-    const o = document.createElement('option');
-    o.value=""; o.textContent = allLabel || "Todos os profissionais";
-    sel.appendChild(o);
+function ubsFillSel(sel, withAll, allLabel){
+  sel.innerHTML = '';
+  if(withAll){
+    var o=document.createElement('option'); o.value=''; o.textContent=allLabel||'Todos os profissionais'; sel.appendChild(o);
   }
-  PROFESSIONALS.forEach(p=>{
-    const o=document.createElement('option'); o.value=p; o.textContent=p; sel.appendChild(o);
+  PROFESSIONALS.forEach(function(p){
+    var o=document.createElement('option'); o.value=p; o.textContent=p; sel.appendChild(o);
   });
 }
 
-/* ============ Firebase listener ============ */
-eventsRef.on('value', snap=>{
-  events = snap.val() || {};
-  renderCalendar();
+/* ============ Firebase ============ */
+evRef.on('value', function(snap){
+  ubsEvents = snap.val()||{};
+  ubsRenderCal();
 });
 
-/* ============ Calendar rendering ============ */
-function visibleEvents(){
-  // returns array of {id, ...event} filtered by currentFilter
-  return Object.entries(events)
-    .map(([id,e])=>({id, ...e}))
-    .filter(e => !currentFilter || e.professional === currentFilter);
+/* ============ Calendario ============ */
+function ubsVisible(){
+  return Object.entries(ubsEvents)
+    .map(function(e){ return Object.assign({id:e[0]},e[1]); })
+    .filter(function(e){ return !ubsFilter||e.professional===ubsFilter; });
 }
-function eventsByDate(){
-  const map = {};
-  visibleEvents().forEach(e=>{ (map[e.date]=map[e.date]||[]).push(e); });
+function ubsByDate(){
+  var map={};
+  ubsVisible().forEach(function(e){ (map[e.date]=map[e.date]||[]).push(e); });
   return map;
 }
 
-function renderCalendar(){
-  const cal = document.getElementById('calendar');
-  cal.innerHTML = "";
-  const byDate = eventsByDate();
-  const now = new Date();
-  const startMonth = now.getMonth();
-  const year = now.getFullYear();
-
-  for(let i=0;i<12;i++){
-    const m = (startMonth + i) % 12;
-    const y = year + Math.floor((startMonth + i)/12);
-    const key = monthKey(y,m);
-    if(minimizedMonths.has(key)) continue;
-    cal.appendChild(buildMonth(y, m, byDate));
+function ubsRenderCal(){
+  var cal=document.getElementById('ubs-calendar');
+  cal.innerHTML='';
+  var bd=ubsByDate();
+  var now=new Date();
+  for(var i=0;i<12;i++){
+    var m=(now.getMonth()+i)%12;
+    var y=now.getFullYear()+Math.floor((now.getMonth()+i)/12);
+    if(ubsMinimized.has(mkKey(y,m))) continue;
+    cal.appendChild(ubsBuildMonth(y,m,bd));
   }
-  renderMinimizedBar(byDate);
+  ubsRenderBar();
 }
 
-function buildMonth(y, m, byDate){
-  const wrap = document.createElement('div');
-  wrap.className = 'month';
-  wrap.dataset.key = monthKey(y,m);
+function ubsBuildMonth(y,m,byDate){
+  var wrap=document.createElement('div');
+  wrap.className='ubs-month';
+  wrap.dataset.key=mkKey(y,m);
 
-  const head = document.createElement('div');
-  head.className = 'month-header';
-  head.innerHTML = `<span>${MONTH_NAMES[m]} ${y}</span>`;
-  const actions = document.createElement('div');
-  actions.className = 'month-actions';
-  const grpBtn = document.createElement('button');
-  grpBtn.className='small'; grpBtn.textContent='Ver eventos';
-  grpBtn.onclick = ()=>openGroupedModal(y,m);
-  const minBtn = document.createElement('button');
-  minBtn.className='small ghost'; minBtn.textContent='Minimizar';
-  minBtn.onclick = ()=>{ minimizedMonths.add(monthKey(y,m)); renderCalendar(); };
-  actions.appendChild(grpBtn); actions.appendChild(minBtn);
-  head.appendChild(actions);
+  /* Cabecalho */
+  var head=document.createElement('div');
+  head.className='ubs-month-header';
+  var title=document.createElement('span');
+  title.className='ubs-mh-title';
+  title.textContent=MONTH_NAMES[m]+' '+y;
+  var acts=document.createElement('div');
+  acts.className='ubs-month-actions';
+
+  var grpBtn=document.createElement('button');
+  grpBtn.className='ubs-btn sm';
+  grpBtn.innerHTML='<i class="fas fa-list"></i> Resumo';
+  grpBtn.onclick=function(){ ubsOpenGrouped(y,m); };
+
+  var minBtn=document.createElement('button');
+  minBtn.className='ubs-btn sm ghost';
+  minBtn.innerHTML='<i class="fas fa-compress-alt"></i>';
+  minBtn.title='Minimizar';
+  minBtn.onclick=function(){ ubsMinimized.add(mkKey(y,m)); ubsRenderCal(); };
+
+  acts.appendChild(grpBtn);
+  acts.appendChild(minBtn);
+  head.appendChild(title);
+  head.appendChild(acts);
   wrap.appendChild(head);
 
-  const wd = document.createElement('div');
-  wd.className='weekdays';
-  WEEKDAY_SHORT.forEach(d=>{ const c=document.createElement('div'); c.textContent=d; wd.appendChild(c); });
-  wrap.appendChild(wd);
+  /* Dias da semana */
+  var wds=document.createElement('div');
+  wds.className='ubs-weekdays';
+  WD_SHORT.forEach(function(d){
+    var c=document.createElement('div'); c.textContent=d; wds.appendChild(c);
+  });
+  wrap.appendChild(wds);
 
-  const days = document.createElement('div');
-  days.className='days';
-  const first = new Date(y,m,1).getDay();
-  const total = new Date(y,m+1,0).getDate();
-  for(let i=0;i<first;i++){ const e=document.createElement('div'); e.className='day empty'; days.appendChild(e); }
-  for(let d=1; d<=total; d++){
-    const iso = isoDate(y,m,d);
-    const cell = document.createElement('div');
-    const dow = new Date(y,m,d).getDay();
-    cell.className = 'day' + ((dow===0||dow===6)?' weekend':'') + (iso===todayIso()?' today':'');
-    cell.dataset.date = iso;
-    const num = document.createElement('div'); num.className='num'; num.textContent=d;
-    cell.appendChild(num);
-    (byDate[iso]||[]).forEach(ev=>{
-      const el = document.createElement('div');
-      el.className = `event ${ev.period}`;
-      el.textContent = ev.description + (currentFilter? '' : ` — ${ev.professional.split(' ')[0]}`);
-      el.title = `${ev.description} | ${ev.professional} | ${PERIOD_LABEL[ev.period]}`;
-      el.draggable = authenticated;
-      el.dataset.id = ev.id;
-      if(authenticated){
-        el.addEventListener('dragstart', onDragStart);
-        el.addEventListener('contextmenu', (e)=>showContextMenu(e, ev.id));
+  /* Dias */
+  var days=document.createElement('div');
+  days.className='ubs-days';
+  var first=new Date(y,m,1).getDay();
+  var total=new Date(y,m+1,0).getDate();
+  var today=todayIso();
+
+  for(var i=0;i<first;i++){
+    var e=document.createElement('div'); e.className='ubs-day empty'; days.appendChild(e);
+  }
+  for(var d=1;d<=total;d++){
+    (function(day){
+      var dateStr=iso(y,m,day);
+      var dow=new Date(y,m,day).getDay();
+      var cell=document.createElement('div');
+      var cls='ubs-day';
+      if(dow===0||dow===6) cls+=' weekend';
+      if(dateStr===today) cls+=' today';
+      cell.className=cls;
+      cell.dataset.date=dateStr;
+
+      var num=document.createElement('div');
+      num.className='ubs-day-num';
+      num.textContent=day;
+      cell.appendChild(num);
+
+      (byDate[dateStr]||[]).forEach(function(ev){
+        var el=document.createElement('div');
+        el.className='ubs-event '+ev.period;
+        var icon=ev.period==='morning'?'fa-sun':ev.period==='afternoon'?'fa-cloud-sun':'fa-moon';
+        el.innerHTML='<i class="fas '+icon+'"></i> '+ev.description;
+        el.title=ev.description+' | '+ev.professional+' | '+PERIOD_LABEL[ev.period];
+        el.draggable=ubsAuth;
+        el.dataset.id=ev.id;
+        if(ubsAuth){
+          el.addEventListener('dragstart',function(e){ ubsDragId=el.dataset.id; });
+          el.addEventListener('contextmenu',function(e){ e.preventDefault(); ubsShowCtx(e,ev.id); });
+        }
+        cell.appendChild(el);
+      });
+
+      if(ubsAuth){
+        cell.addEventListener('dragover',function(e){ e.preventDefault(); cell.classList.add('ubs-dropzone'); });
+        cell.addEventListener('dragleave',function(){ cell.classList.remove('ubs-dropzone'); });
+        cell.addEventListener('drop',function(e){
+          e.preventDefault();
+          cell.classList.remove('ubs-dropzone');
+          if(!ubsDragId) return;
+          evRef.child(ubsDragId).update({date:dateStr})
+            .then(function(){ ubsToast('Evento movido','success'); })
+            .catch(function(){ ubsToast('Erro ao mover evento','error'); });
+          ubsDragId=null;
+        });
       }
-      cell.appendChild(el);
-    });
-    if(authenticated){
-      cell.addEventListener('dragover', e=>{ e.preventDefault(); cell.classList.add('dropzone'); });
-      cell.addEventListener('dragleave', ()=>cell.classList.remove('dropzone'));
-      cell.addEventListener('drop', e=>onDrop(e, iso));
-    }
-    days.appendChild(cell);
+      days.appendChild(cell);
+    })(d);
   }
   wrap.appendChild(days);
   return wrap;
 }
 
-function renderMinimizedBar(){
-  const bar = document.getElementById('minimized-bar');
-  bar.innerHTML = "";
-  minimizedMonths.forEach(key=>{
-    const [y,m] = key.split('-').map(Number);
-    const chip = document.createElement('div');
-    chip.className='chip';
-    chip.textContent = `${MONTH_NAMES[m]} ${y} ✕`;
-    chip.title = "Restaurar mês";
-    chip.onclick = ()=>{ minimizedMonths.delete(key); renderCalendar(); };
+function ubsRenderBar(){
+  var bar=document.getElementById('ubs-min-bar');
+  bar.innerHTML='';
+  ubsMinimized.forEach(function(key){
+    var parts=key.split('-').map(Number);
+    var y=parts[0], m=parts[1];
+    var chip=document.createElement('div');
+    chip.className='ubs-chip';
+    chip.innerHTML='<i class="fas fa-calendar-alt"></i> '+MONTH_NAMES[m]+' '+y+' <i class="fas fa-times" style="opacity:.6"></i>';
+    chip.onclick=function(){ ubsMinimized.delete(key); ubsRenderCal(); };
     bar.appendChild(chip);
   });
 }
 
-/* ============ Drag & Drop ============ */
-let dragId = null;
-function onDragStart(e){ dragId = e.target.dataset.id; }
-function onDrop(e, iso){
-  e.preventDefault();
-  document.querySelectorAll('.dropzone').forEach(d=>d.classList.remove('dropzone'));
-  if(!dragId) return;
-  eventsRef.child(dragId).update({date: iso})
-    .then(()=>toast('Evento movido','success'))
-    .catch(()=>toast('Erro ao mover evento','error'));
-  dragId = null;
-}
-
 /* ============ Context menu ============ */
-function showContextMenu(e, id){
-  e.preventDefault();
-  const menu = document.getElementById('context-menu');
-  menu.innerHTML = '';
-  const edit = document.createElement('div'); edit.textContent='Editar';
-  edit.onclick = ()=>{ hideContextMenu(); editEvent(id); };
-  const del = document.createElement('div'); del.className='del'; del.textContent='Excluir';
-  del.onclick = ()=>{ hideContextMenu(); deleteSingle(id); };
-  menu.appendChild(edit); menu.appendChild(del);
-  menu.style.left = e.pageX+'px';
-  menu.style.top = e.pageY+'px';
+function ubsShowCtx(e, id){
+  var menu=document.getElementById('ubs-ctx-menu');
+  menu.innerHTML='';
+  var edit=document.createElement('div');
+  edit.className='ubs-ctx-item';
+  edit.innerHTML='<i class="fas fa-edit"></i> Editar';
+  edit.onclick=function(){ ubsHideCtx(); ubsEditEvent(id); };
+  var del=document.createElement('div');
+  del.className='ubs-ctx-item del';
+  del.innerHTML='<i class="fas fa-trash"></i> Excluir';
+  del.onclick=function(){ ubsHideCtx(); ubsDelSingle(id); };
+  menu.appendChild(edit);
+  menu.appendChild(del);
+  menu.style.left=e.pageX+'px';
+  menu.style.top=e.pageY+'px';
   menu.classList.remove('hidden');
 }
-function hideContextMenu(){ document.getElementById('context-menu').classList.add('hidden'); }
-document.addEventListener('click', hideContextMenu);
+function ubsHideCtx(){ document.getElementById('ubs-ctx-menu').classList.add('hidden'); }
+document.addEventListener('click', ubsHideCtx);
 
-function editEvent(id){
-  const ev = events[id];
+function ubsEditEvent(id){
+  var ev=ubsEvents[id];
   if(!ev) return;
-  const desc = prompt('Descrição:', ev.description);
+  var desc=prompt('Descricao:', ev.description);
   if(desc===null) return;
-  eventsRef.child(id).update({description: desc.trim() || ev.description})
-    .then(()=>toast('Evento atualizado','success'))
-    .catch(()=>toast('Erro ao atualizar','error'));
+  evRef.child(id).update({description:desc.trim()||ev.description})
+    .then(function(){ ubsToast('Evento atualizado','success'); })
+    .catch(function(){ ubsToast('Erro ao atualizar','error'); });
 }
-function deleteSingle(id){
+function ubsDelSingle(id){
   if(!confirm('Excluir este evento?')) return;
-  eventsRef.child(id).remove()
-    .then(()=>toast('Evento excluído','success'))
-    .catch(()=>toast('Erro ao excluir','error'));
+  evRef.child(id).remove()
+    .then(function(){ ubsToast('Evento excluido','success'); })
+    .catch(function(){ ubsToast('Erro ao excluir','error'); });
 }
 
-/* ============ Authentication ============ */
-function openAuthModal(){ document.getElementById('auth-code').value=''; show('auth-modal'); }
-function doAuth(){
-  const code = document.getElementById('auth-code').value;
-  if(code === AUTH_CODE){
-    authenticated = true;
-    document.getElementById('add-event-btn').classList.remove('hidden');
-    document.getElementById('manage-btn').classList.remove('hidden');
-    document.getElementById('auth-btn').textContent = 'Sair';
-    hide('auth-modal');
-    toast('Autenticado com sucesso','success');
-    renderCalendar();
+/* ============ Autenticacao ============ */
+function ubsOpenAuth(){ document.getElementById('ubs-auth-code').value=''; ubsShow('ubs-auth-modal'); }
+function ubsDoAuth(){
+  if(document.getElementById('ubs-auth-code').value===AUTH_CODE){
+    ubsAuth=true;
+    document.getElementById('ubs-add-btn').classList.remove('ubs-hidden');
+    document.getElementById('ubs-manage-btn').classList.remove('ubs-hidden');
+    document.getElementById('ubs-auth-btn').innerHTML='<i class="fas fa-sign-out-alt"></i> Sair';
+    ubsHide('ubs-auth-modal');
+    ubsToast('Autenticado com sucesso','success');
+    ubsRenderCal();
   } else {
-    toast('Código incorreto','error');
+    ubsToast('Codigo incorreto','error');
   }
 }
-function logout(){
-  authenticated = false;
-  document.getElementById('add-event-btn').classList.add('hidden');
-  document.getElementById('manage-btn').classList.add('hidden');
-  document.getElementById('auth-btn').textContent = 'Entrar';
-  renderCalendar();
-  toast('Sessão encerrada','warning');
+function ubsLogout(){
+  ubsAuth=false;
+  document.getElementById('ubs-add-btn').classList.add('ubs-hidden');
+  document.getElementById('ubs-manage-btn').classList.add('ubs-hidden');
+  document.getElementById('ubs-auth-btn').innerHTML='<i class="fas fa-lock"></i> Entrar';
+  ubsRenderCal();
+  ubsToast('Sessao encerrada','warning');
 }
 
-/* ============ Add Event Modal ============ */
-function openAddModal(){
-  selectedDates.clear();
-  rangeMode = false; rangeFirst = null;
-  miniDate = new Date();
-  document.getElementById('ev-desc').value='';
-  document.getElementById('ev-period').value='morning';
-  renderMiniCal();
-  updateCounter();
-  document.getElementById('range-mode-btn').classList.remove('accent');
-  show('add-modal');
+/* ============ Mini Calendario ============ */
+function ubsOpenAdd(){
+  ubsSelDates.clear();
+  ubsRangeMode=false; ubsRangeFirst=null;
+  ubsMiniDate=new Date();
+  document.getElementById('ubs-ev-desc').value='';
+  document.getElementById('ubs-ev-period').value='morning';
+  document.getElementById('ubs-range-btn').classList.remove('accent');
+  ubsRenderMini();
+  ubsUpdateCount();
+  ubsShow('ubs-add-modal');
 }
 
-function renderMiniCal(){
-  const y = miniDate.getFullYear(), m = miniDate.getMonth();
-  document.getElementById('mini-title').textContent = `${MONTH_NAMES[m]} ${y}`;
-  const cont = document.getElementById('mini-days');
-  cont.innerHTML = '';
-  const first = new Date(y,m,1).getDay();
-  const total = new Date(y,m+1,0).getDate();
-  for(let i=0;i<first;i++){ const e=document.createElement('div'); e.className='mini-day empty'; cont.appendChild(e); }
-  for(let d=1; d<=total; d++){
-    const iso = isoDate(y,m,d);
-    const dow = new Date(y,m,d).getDay();
-    const cell = document.createElement('div');
-    cell.className = 'mini-day' + ((dow===0||dow===6)?' weekend':'');
-    if(selectedDates.has(iso)) cell.classList.add('selected');
-    if(rangeFirst===iso) cell.classList.add('range-start');
-    cell.textContent = d;
-    cell.dataset.date = iso;
-    cell.onclick = ()=>onMiniClick(iso);
-    cont.appendChild(cell);
+function ubsRenderMini(){
+  var y=ubsMiniDate.getFullYear(), m=ubsMiniDate.getMonth();
+  document.getElementById('ubs-mini-title').textContent=MONTH_NAMES[m]+' '+y;
+  var grid=document.getElementById('ubs-mini-grid');
+  grid.innerHTML='';
+  WD_SHORT.forEach(function(d){
+    var c=document.createElement('div'); c.className='ubs-mini-wday'; c.textContent=d; grid.appendChild(c);
+  });
+  var first=new Date(y,m,1).getDay();
+  var total=new Date(y,m+1,0).getDate();
+  var today=todayIso();
+  for(var i=0;i<first;i++){
+    var e=document.createElement('div'); e.className='ubs-mini-day empty'; grid.appendChild(e);
+  }
+  for(var d=1;d<=total;d++){
+    (function(day){
+      var dateStr=iso(y,m,day);
+      var dow=new Date(y,m,day).getDay();
+      var cell=document.createElement('div');
+      var cls='ubs-mini-day';
+      if(dow===0||dow===6) cls+=' weekend';
+      if(ubsSelDates.has(dateStr)) cls+=' selected';
+      if(ubsRangeFirst===dateStr) cls+=' range-a';
+      if(dateStr===today) cls+=' today-mark';
+      cell.className=cls;
+      cell.textContent=day;
+      cell.dataset.date=dateStr;
+      cell.onclick=function(){ ubsMiniClick(dateStr); };
+      grid.appendChild(cell);
+    })(d);
   }
 }
 
-function onMiniClick(iso){
-  if(rangeMode){
-    if(!rangeFirst){ rangeFirst = iso; renderMiniCal(); return; }
-    const a = parseIso(rangeFirst), b = parseIso(iso);
-    const start = a<=b?a:b, end = a<=b?b:a;
-    const cur = new Date(start);
+function ubsMiniClick(dateStr){
+  if(ubsRangeMode){
+    if(!ubsRangeFirst){ ubsRangeFirst=dateStr; ubsRenderMini(); return; }
+    var a=parseIso(ubsRangeFirst), b=parseIso(dateStr);
+    var start=a<=b?a:b, end=a<=b?b:a;
+    var cur=new Date(start);
     while(cur<=end){
-      selectedDates.add(isoDate(cur.getFullYear(),cur.getMonth(),cur.getDate()));
+      ubsSelDates.add(iso(cur.getFullYear(),cur.getMonth(),cur.getDate()));
       cur.setDate(cur.getDate()+1);
     }
-    rangeFirst = null; rangeMode = false;
-    document.getElementById('range-mode-btn').classList.remove('accent');
+    ubsRangeFirst=null; ubsRangeMode=false;
+    document.getElementById('ubs-range-btn').classList.remove('accent');
   } else {
-    if(selectedDates.has(iso)) selectedDates.delete(iso); else selectedDates.add(iso);
+    if(ubsSelDates.has(dateStr)) ubsSelDates.delete(dateStr); else ubsSelDates.add(dateStr);
   }
-  renderMiniCal(); updateCounter();
+  ubsRenderMini(); ubsUpdateCount();
 }
 
-function selectWeekdayInMonth(dow){
-  const y = miniDate.getFullYear(), m = miniDate.getMonth();
-  const total = new Date(y,m+1,0).getDate();
-  let count=0;
-  for(let d=1; d<=total; d++){
-    if(new Date(y,m,d).getDay()===dow){ selectedDates.add(isoDate(y,m,d)); count++; }
+function ubsSelWeekday(dow){
+  var y=ubsMiniDate.getFullYear(), m=ubsMiniDate.getMonth();
+  var total=new Date(y,m+1,0).getDate();
+  var cnt=0;
+  for(var d=1;d<=total;d++){
+    if(new Date(y,m,d).getDay()===dow){ ubsSelDates.add(iso(y,m,d)); cnt++; }
   }
-  renderMiniCal(); updateCounter();
-  toast(`${count} ${WEEKDAY_SHORT[dow]} adicionada(s)`,'success');
+  ubsRenderMini(); ubsUpdateCount();
+  ubsToast(cnt+' '+WD_SHORT[dow]+' adicionado(s)','success');
 }
 
-function selectBusinessDays(){
-  const y = miniDate.getFullYear(), m = miniDate.getMonth();
-  const total = new Date(y,m+1,0).getDate();
-  let count=0;
-  for(let d=1; d<=total; d++){
-    const dow = new Date(y,m,d).getDay();
-    if(dow>=1 && dow<=5){ selectedDates.add(isoDate(y,m,d)); count++; }
+function ubsSelBusiness(){
+  var y=ubsMiniDate.getFullYear(), m=ubsMiniDate.getMonth();
+  var total=new Date(y,m+1,0).getDate();
+  var cnt=0;
+  for(var d=1;d<=total;d++){
+    var dow=new Date(y,m,d).getDay();
+    if(dow>=1&&dow<=5){ ubsSelDates.add(iso(y,m,d)); cnt++; }
   }
-  renderMiniCal(); updateCounter();
-  toast(`${count} dias úteis adicionados`,'success');
+  ubsRenderMini(); ubsUpdateCount();
+  ubsToast(cnt+' dias uteis adicionados','success');
 }
 
-function updateCounter(){
-  document.getElementById('sel-counter').textContent = `${selectedDates.size} datas selecionadas`;
+function ubsUpdateCount(){
+  var n=ubsSelDates.size;
+  document.getElementById('ubs-sel-count').textContent=n+' data'+(n!==1?'s':'')+' selecionada'+(n!==1?'s':'');
 }
 
-function saveEvents(){
-  const desc = document.getElementById('ev-desc').value.trim();
-  const professional = document.getElementById('ev-professional').value;
-  const period = document.getElementById('ev-period').value;
-  if(!desc){ toast('Informe a descrição','warning'); return; }
-  if(!professional){ toast('Selecione o profissional','warning'); return; }
-  if(selectedDates.size===0){ toast('Selecione ao menos uma data','warning'); return; }
-  const updates = {};
-  selectedDates.forEach(date=>{
-    const ref = eventsRef.push();
-    updates[ref.key] = { date, period, description: desc, professional };
+function ubsSaveEvents(){
+  var desc=document.getElementById('ubs-ev-desc').value.trim();
+  var pro=document.getElementById('ubs-ev-pro').value;
+  var period=document.getElementById('ubs-ev-period').value;
+  if(!desc){ ubsToast('Informe a descricao','warning'); return; }
+  if(!pro){ ubsToast('Selecione o profissional','warning'); return; }
+  if(ubsSelDates.size===0){ ubsToast('Selecione ao menos uma data','warning'); return; }
+  var updates={};
+  ubsSelDates.forEach(function(date){
+    var key=evRef.push().key;
+    updates[key]={date:date, period:period, description:desc, professional:pro};
   });
-  eventsRef.update(updates)
-    .then(()=>{ toast(`${selectedDates.size} evento(s) criado(s)`,'success'); hide('add-modal'); })
-    .catch(()=>toast('Erro ao salvar eventos','error'));
+  evRef.update(updates)
+    .then(function(){ ubsToast(ubsSelDates.size+' evento(s) criado(s)','success'); ubsHide('ubs-add-modal'); })
+    .catch(function(){ ubsToast('Erro ao salvar eventos','error'); });
 }
 
-/* ============ Grouped Modal ============ */
-function openGroupedModal(y, m){
-  document.getElementById('grouped-title').textContent = `Eventos — ${MONTH_NAMES[m]} ${y}`;
-  const prefix = `${y}-${pad(m+1)}`;
-  const list = visibleEvents().filter(e=>e.date.startsWith(prefix));
-  renderGroupedList('grouped-list', list);
-  show('grouped-modal');
+/* ============ Modal Resumo ============ */
+function ubsOpenGrouped(y, m){
+  document.getElementById('ubs-grouped-title').textContent='Eventos - '+MONTH_NAMES[m]+' '+y;
+  var prefix=y+'-'+pad(m+1);
+  var list=ubsVisible().filter(function(e){ return e.date.startsWith(prefix); });
+  ubsRenderGroupList('ubs-grouped-list', list);
+  ubsShow('ubs-grouped-modal');
 }
 
-function renderGroupedList(containerId, list){
-  const cont = document.getElementById(containerId);
-  cont.innerHTML = '';
-  if(list.length===0){ cont.innerHTML = '<p style="color:var(--gray)">Nenhum evento.</p>'; return; }
-  // group by description + professional
-  const groups = {};
-  list.forEach(e=>{
-    const k = e.description + ' || ' + e.professional;
+function ubsRenderGroupList(containerId, list){
+  var cont=document.getElementById(containerId);
+  cont.innerHTML='';
+  if(!list.length){
+    cont.innerHTML='<p style="color:#95a5a6;text-align:center;padding:20px"><i class="fas fa-calendar-times"></i> Nenhum evento.</p>';
+    return;
+  }
+  var groups={};
+  list.forEach(function(e){
+    var k=e.description+'||'+e.professional;
     (groups[k]=groups[k]||[]).push(e);
   });
-  Object.entries(groups).forEach(([k, evs])=>{
-    const [desc, prof] = k.split(' || ');
-    const group = document.createElement('div'); group.className='group';
-    const head = document.createElement('div'); head.className='group-head';
-    const gcb = document.createElement('input'); gcb.type='checkbox'; gcb.className='checkbox-lg group-cb';
-    const title = document.createElement('div'); title.className='g-title'; title.textContent = desc;
-    const meta = document.createElement('div'); meta.className='g-meta'; meta.textContent = `${prof} · ${evs.length} data(s)`;
-    const datesCont = document.createElement('div'); datesCont.className='event-dates-container';
+  Object.entries(groups).forEach(function(entry){
+    var parts=entry[0].split('||');
+    var evs=entry[1];
+    var desc=parts[0], prof=parts[1];
 
-    gcb.onclick = (e)=>{ e.stopPropagation(); datesCont.querySelectorAll('.row-cb').forEach(cb=>cb.checked=gcb.checked); };
-    head.onclick = ()=> datesCont.classList.toggle('expanded');
-    head.appendChild(gcb); head.appendChild(title); head.appendChild(meta);
+    var wrap=document.createElement('div'); wrap.className='ubs-group';
+    var head=document.createElement('div'); head.className='ubs-group-head';
+    var gcb=document.createElement('input'); gcb.type='checkbox'; gcb.className='ubs-cb ubs-group-cb';
+    var titleEl=document.createElement('div'); titleEl.className='ubs-group-title'; titleEl.textContent=desc;
+    var meta=document.createElement('div'); meta.className='ubs-group-meta';
+    meta.textContent=prof.split(' ')[0]+' | '+evs.length+' data(s)';
 
-    evs.sort((a,b)=>a.date.localeCompare(b.date)).forEach(ev=>{
-      const row = document.createElement('div'); row.className='date-row';
-      const cb = document.createElement('input'); cb.type='checkbox'; cb.className='checkbox-lg row-cb'; cb.dataset.id=ev.id;
-      cb.onclick = e=>e.stopPropagation();
-      const dt = parseIso(ev.date);
-      const label = document.createElement('span');
-      label.textContent = `${pad(dt.getDate())}/${pad(dt.getMonth()+1)} (${WEEKDAY_SHORT[dt.getDay()]})`;
-      const badge = document.createElement('span'); badge.className=`badge ${ev.period}`; badge.textContent=PERIOD_LABEL[ev.period];
-      row.appendChild(cb); row.appendChild(label); row.appendChild(badge);
-      datesCont.appendChild(row);
+    var dCont=document.createElement('div'); dCont.className='ubs-dates-cont';
+
+    gcb.onclick=function(e){
+      e.stopPropagation();
+      dCont.querySelectorAll('.ubs-row-cb').forEach(function(cb){ cb.checked=gcb.checked; });
+    };
+    head.onclick=function(){ dCont.classList.toggle('expanded'); };
+
+    head.appendChild(gcb); head.appendChild(titleEl); head.appendChild(meta);
+
+    evs.sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(ev){
+      var row=document.createElement('div'); row.className='ubs-date-row';
+      var cb=document.createElement('input'); cb.type='checkbox'; cb.className='ubs-cb ubs-row-cb'; cb.dataset.id=ev.id;
+      cb.onclick=function(e){ e.stopPropagation(); };
+      var dt=parseIso(ev.date);
+      var lbl=document.createElement('span');
+      lbl.textContent=pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'/'+dt.getFullYear()+' ('+WD_SHORT[dt.getDay()]+')';
+      var badge=document.createElement('span'); badge.className='ubs-badge '+ev.period; badge.textContent=PERIOD_LABEL[ev.period];
+      row.appendChild(cb); row.appendChild(lbl); row.appendChild(badge);
+      dCont.appendChild(row);
     });
-    group.appendChild(head); group.appendChild(datesCont);
-    cont.appendChild(group);
+    wrap.appendChild(head); wrap.appendChild(dCont);
+    cont.appendChild(wrap);
   });
 }
 
-function collectChecked(containerId){
-  return Array.from(document.querySelectorAll(`#${containerId} .row-cb:checked`)).map(cb=>cb.dataset.id);
-}
-function batchDelete(ids, modalId){
-  if(ids.length===0){ toast('Nenhum evento selecionado','warning'); return; }
-  if(!confirm(`Excluir ${ids.length} evento(s)? Esta ação não pode ser desfeita.`)) return;
-  const updates = {};
-  ids.forEach(id=>updates[id]=null);
-  eventsRef.update(updates)
-    .then(()=>{ toast(`${ids.length} evento(s) excluído(s)`,'success'); if(modalId) hide(modalId); })
-    .catch(()=>toast('Erro ao excluir','error'));
+function ubsCollectChecked(containerId){
+  return Array.from(document.querySelectorAll('#'+containerId+' .ubs-row-cb:checked')).map(function(cb){ return cb.dataset.id; });
 }
 
-/* ============ Manage Modal ============ */
-function openManageModal(){
-  refreshManageList();
-  show('manage-modal');
-}
-function refreshManageList(){
-  const f = document.getElementById('manage-filter').value;
-  const list = Object.entries(events).map(([id,e])=>({id,...e}))
-    .filter(e=>!f || e.professional===f);
-  renderGroupedList('manage-list', list);
+function ubsBatchDelete(ids, modalId){
+  if(!ids.length){ ubsToast('Nenhum evento selecionado','warning'); return; }
+  if(!confirm('Excluir '+ids.length+' evento(s)? Esta acao nao pode ser desfeita.')) return;
+  var updates={};
+  ids.forEach(function(id){ updates[id]=null; });
+  evRef.update(updates)
+    .then(function(){ ubsToast(ids.length+' evento(s) excluido(s)','success'); if(modalId) ubsHide(modalId); })
+    .catch(function(){ ubsToast('Erro ao excluir','error'); });
 }
 
-/* ============ Advanced Print ============ */
-function openPrintModal(){
-  const now = new Date();
-  const sm = `${now.getFullYear()}-${pad(now.getMonth()+1)}`;
-  const endD = new Date(now.getFullYear(), now.getMonth()+11, 1);
-  document.getElementById('print-start').value = sm;
-  document.getElementById('print-end').value = `${endD.getFullYear()}-${pad(endD.getMonth()+1)}`;
-  show('print-modal');
+/* ============ Modal Gerenciar ============ */
+function ubsOpenManage(){
+  ubsRefreshManage();
+  ubsShow('ubs-manage-modal');
 }
-function doPrint(){
-  const prof = document.getElementById('print-professional').value;
-  const start = document.getElementById('print-start').value;
-  const end = document.getElementById('print-end').value;
-  if(!start || !end){ toast('Selecione o intervalo de meses','warning'); return; }
-  // temporarily apply filter/minimize for print
-  const prevFilter = currentFilter;
-  const prevMin = new Set(minimizedMonths);
-  currentFilter = prof;
-  document.getElementById('filter-professional').value = prof;
-  // minimize months outside range
-  minimizedMonths = new Set();
-  const now = new Date();
-  for(let i=0;i<12;i++){
-    const m=(now.getMonth()+i)%12, y=now.getFullYear()+Math.floor((now.getMonth()+i)/12);
-    const k=`${y}-${pad(m+1)}`;
-    if(k<start || k>end) minimizedMonths.add(monthKey(y,m));
+function ubsRefreshManage(){
+  var f=document.getElementById('ubs-manage-filter').value;
+  var list=Object.entries(ubsEvents).map(function(e){ return Object.assign({id:e[0]},e[1]); })
+    .filter(function(e){ return !f||e.professional===f; });
+  ubsRenderGroupList('ubs-manage-list', list);
+}
+
+/* ============ Impressao ============ */
+function ubsOpenPrint(){
+  var now=new Date();
+  document.getElementById('ubs-print-start').value=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  var endD=new Date(now.getFullYear(),now.getMonth()+11,1);
+  document.getElementById('ubs-print-end').value=endD.getFullYear()+'-'+pad(endD.getMonth()+1);
+  ubsShow('ubs-print-modal');
+}
+function ubsDoPrint(){
+  var prof=document.getElementById('ubs-print-pro').value;
+  var start=document.getElementById('ubs-print-start').value;
+  var end=document.getElementById('ubs-print-end').value;
+  if(!start||!end){ ubsToast('Selecione o intervalo de meses','warning'); return; }
+  var prevFilter=ubsFilter, prevMin=new Set(ubsMinimized);
+  ubsFilter=prof;
+  ubsMinimized=new Set();
+  var now=new Date();
+  for(var i=0;i<12;i++){
+    var m=(now.getMonth()+i)%12, y=now.getFullYear()+Math.floor((now.getMonth()+i)/12);
+    var k=y+'-'+pad(m+1);
+    if(k<start||k>end) ubsMinimized.add(mkKey(y,m));
   }
-  renderCalendar();
-  hide('print-modal');
-  setTimeout(()=>{
+  ubsRenderCal();
+  ubsHide('ubs-print-modal');
+  setTimeout(function(){
     window.print();
-    currentFilter = prevFilter;
-    document.getElementById('filter-professional').value = prevFilter;
-    minimizedMonths = prevMin;
-    renderCalendar();
+    ubsFilter=prevFilter;
+    ubsMinimized=prevMin;
+    ubsRenderCal();
   }, 200);
 }
 
-/* ============ Modal show/hide ============ */
-function show(id){ document.getElementById(id).classList.remove('hidden'); }
-function hide(id){ document.getElementById(id).classList.add('hidden'); }
+/* ============ Modal helpers ============ */
+function ubsShow(id){ document.getElementById(id).classList.remove('hidden'); }
+function ubsHide(id){ document.getElementById(id).classList.add('hidden'); }
 
 /* ============ Setup ============ */
-function setupEventListeners(){
-  // filter
-  const filterSel = document.getElementById('filter-professional');
-  fillProfessionalSelect(filterSel, true);
-  filterSel.addEventListener('change', ()=>{ currentFilter = filterSel.value; renderCalendar(); });
+/* Filtro principal */
+var filterSel=document.getElementById('ubs-filter-pro');
+ubsFillSel(filterSel, true);
+filterSel.addEventListener('change', function(){ ubsFilter=filterSel.value; ubsRenderCal(); });
 
-  // selects in modals
-  fillProfessionalSelect(document.getElementById('ev-professional'), true, 'Selecione...');
-  document.getElementById('ev-professional').querySelector('option').textContent='Selecione...';
-  fillProfessionalSelect(document.getElementById('manage-filter'), true);
-  fillProfessionalSelect(document.getElementById('print-professional'), true);
+/* Selects dos modais */
+ubsFillSel(document.getElementById('ubs-ev-pro'), true, 'Selecione o profissional...');
+ubsFillSel(document.getElementById('ubs-manage-filter'), true);
+ubsFillSel(document.getElementById('ubs-print-pro'), true);
 
-  // auth
-  document.getElementById('auth-btn').addEventListener('click', ()=> authenticated ? logout() : openAuthModal());
-  document.getElementById('auth-confirm').addEventListener('click', doAuth);
-  document.getElementById('auth-code').addEventListener('keydown', e=>{ if(e.key==='Enter') doAuth(); });
+/* Auth */
+document.getElementById('ubs-auth-btn').addEventListener('click', function(){ ubsAuth ? ubsLogout() : ubsOpenAuth(); });
+document.getElementById('ubs-auth-confirm').addEventListener('click', ubsDoAuth);
+document.getElementById('ubs-auth-code').addEventListener('keydown', function(e){ if(e.key==='Enter') ubsDoAuth(); });
 
-  // add event
-  document.getElementById('add-event-btn').addEventListener('click', openAddModal);
-  document.getElementById('mini-prev').addEventListener('click', ()=>{ miniDate.setMonth(miniDate.getMonth()-1); renderMiniCal(); });
-  document.getElementById('mini-next').addEventListener('click', ()=>{ miniDate.setMonth(miniDate.getMonth()+1); renderMiniCal(); });
-  document.querySelectorAll('.weekday-quick button').forEach(b=>{
-    b.addEventListener('click', ()=>selectWeekdayInMonth(parseInt(b.dataset.weekday)));
+/* Adicionar evento */
+document.getElementById('ubs-add-btn').addEventListener('click', ubsOpenAdd);
+document.getElementById('ubs-mini-prev').addEventListener('click', function(){ ubsMiniDate.setMonth(ubsMiniDate.getMonth()-1); ubsRenderMini(); });
+document.getElementById('ubs-mini-next').addEventListener('click', function(){ ubsMiniDate.setMonth(ubsMiniDate.getMonth()+1); ubsRenderMini(); });
+document.querySelectorAll('[data-ubs-wd]').forEach(function(b){
+  b.addEventListener('click', function(){ ubsSelWeekday(parseInt(b.dataset.ubsWd)); });
+});
+document.getElementById('ubs-sel-work').addEventListener('click', ubsSelBusiness);
+document.getElementById('ubs-clear-sel').addEventListener('click', function(){
+  ubsSelDates.clear(); ubsRangeFirst=null; ubsRenderMini(); ubsUpdateCount();
+});
+document.getElementById('ubs-range-btn').addEventListener('click', function(){
+  ubsRangeMode=!ubsRangeMode; ubsRangeFirst=null;
+  this.classList.toggle('accent', ubsRangeMode);
+  ubsToast(ubsRangeMode?'Clique na data inicial, depois na final':'Modo intervalo desativado','warning');
+  ubsRenderMini();
+});
+document.getElementById('ubs-save-ev').addEventListener('click', ubsSaveEvents);
+
+/* Gerenciar */
+document.getElementById('ubs-manage-btn').addEventListener('click', ubsOpenManage);
+document.getElementById('ubs-manage-filter').addEventListener('change', ubsRefreshManage);
+document.getElementById('ubs-manage-del').addEventListener('click', function(){
+  ubsBatchDelete(ubsCollectChecked('ubs-manage-list'), 'ubs-manage-modal');
+});
+
+/* Resumo mensal */
+document.getElementById('ubs-grouped-del').addEventListener('click', function(){
+  ubsBatchDelete(ubsCollectChecked('ubs-grouped-list'), 'ubs-grouped-modal');
+});
+
+/* Selecionar/desmarcar todos */
+document.querySelectorAll('[data-ubs-selall]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t=b.dataset.ubsSelall;
+    document.querySelectorAll('#'+t+' .ubs-row-cb, #'+t+' .ubs-group-cb').forEach(function(cb){ cb.checked=true; });
   });
-  document.getElementById('select-weekdays').addEventListener('click', selectBusinessDays);
-  document.getElementById('clear-selection').addEventListener('click', ()=>{
-    selectedDates.clear(); rangeFirst=null; renderMiniCal(); updateCounter();
+});
+document.querySelectorAll('[data-ubs-deselall]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t=b.dataset.ubsDeselall;
+    document.querySelectorAll('#'+t+' .ubs-row-cb, #'+t+' .ubs-group-cb').forEach(function(cb){ cb.checked=false; });
   });
-  document.getElementById('range-mode-btn').addEventListener('click', (e)=>{
-    rangeMode = !rangeMode; rangeFirst=null;
-    e.target.classList.toggle('accent', rangeMode);
-    renderMiniCal();
-    toast(rangeMode? 'Modo intervalo: clique data inicial e final':'Modo intervalo desativado','warning');
-  });
-  document.getElementById('save-events').addEventListener('click', saveEvents);
+});
 
-  // manage
-  document.getElementById('manage-btn').addEventListener('click', openManageModal);
-  document.getElementById('manage-filter').addEventListener('change', refreshManageList);
-  document.getElementById('manage-delete-selected').addEventListener('click', ()=> batchDelete(collectChecked('manage-list'), 'manage-modal'));
+/* Imprimir */
+document.getElementById('ubs-print-btn').addEventListener('click', ubsOpenPrint);
+document.getElementById('ubs-print-confirm').addEventListener('click', ubsDoPrint);
 
-  // grouped
-  document.getElementById('grouped-delete-selected').addEventListener('click', ()=> batchDelete(collectChecked('grouped-list'), 'grouped-modal'));
+/* Fechar modais */
+document.querySelectorAll('[data-ubs-close]').forEach(function(b){
+  b.addEventListener('click', function(){ b.closest('.ubs-overlay').classList.add('hidden'); });
+});
+document.querySelectorAll('.ubs-overlay').forEach(function(ov){
+  ov.addEventListener('click', function(e){ if(e.target===ov) ov.classList.add('hidden'); });
+});
 
-  // select / deselect all
-  document.querySelectorAll('[data-select-all]').forEach(b=>{
-    const target = b.dataset.selectAll === 'grouped' ? 'grouped-list' : 'manage-list';
-    b.addEventListener('click', ()=>{
-      document.querySelectorAll(`#${target} .row-cb, #${target} .group-cb`).forEach(cb=>cb.checked=true);
-    });
-  });
-  document.querySelectorAll('[data-deselect-all]').forEach(b=>{
-    const target = b.dataset.deselectAll === 'grouped' ? 'grouped-list' : 'manage-list';
-    b.addEventListener('click', ()=>{
-      document.querySelectorAll(`#${target} .row-cb, #${target} .group-cb`).forEach(cb=>cb.checked=false);
-    });
-  });
-
-  // close buttons / overlay click
-  document.querySelectorAll('[data-close]').forEach(b=>{
-    b.addEventListener('click', ()=> b.closest('.overlay').classList.add('hidden'));
-  });
-  document.querySelectorAll('.overlay').forEach(ov=>{
-    ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.add('hidden'); });
-  });
-
-  // print button (single listener — duplicate removed)
-  document.getElementById('print-button').addEventListener('click', openPrintModal);
-  document.getElementById('print-confirm').addEventListener('click', doPrint);
-}
-
-setupEventListeners();
+})();
 </script>
-</body>
-</html>
