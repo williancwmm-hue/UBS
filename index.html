@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Profissional UBS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; }
+
+    /* ── Header ── */
+    header {
+      background: #2563eb; color: white; padding: 12px 20px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+    header h1 { font-size: 1.2rem; flex: 1; }
+    .btn {
+      padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer;
+      font-size: .85rem; font-weight: 600; transition: .15s;
+    }
+    .btn-primary { background: white; color: #2563eb; }
+    .btn-primary:hover { background: #dbeafe; }
+    .btn-danger  { background: #ef4444; color: white; }
+    .btn-danger:hover  { background: #dc2626; }
+    .btn-secondary { background: #475569; color: white; }
+    .btn-secondary:hover { background: #334155; }
+    .btn-sm { padding: 4px 10px; font-size: .78rem; }
+
+    /* ── Professional filter chips ── */
+    #prof-filter { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; background: white; border-bottom: 1px solid #e2e8f0; }
+    .prof-chip {
+      padding: 4px 12px; border-radius: 999px; font-size: .8rem; cursor: pointer;
+      border: 2px solid transparent; transition: .15s; user-select: none; font-weight: 600;
+    }
+    .prof-chip.active { opacity: 1; }
+    .prof-chip.inactive { opacity: .35; }
+
+    /* ── Calendar container ── */
+    #calendar { padding: 16px 20px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── Month block ── */
+    .month-block { background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+    .month-header {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+      background: #1e40af; color: white; cursor: pointer;
+    }
+    .month-header h2 { flex: 1; font-size: 1rem; text-transform: capitalize; }
+    .month-badge { background: rgba(255,255,255,.25); padding: 2px 8px; border-radius: 999px; font-size: .78rem; }
+    .month-toggle { font-size: 1.1rem; }
+    .month-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #e2e8f0;
+    }
+    .day-name {
+      text-align: center; padding: 6px; font-size: .72rem; font-weight: 700;
+      color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    }
+    .day-cell {
+      min-height: 80px; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+      padding: 4px; position: relative; cursor: pointer; transition: background .1s;
+    }
+    .day-cell:hover { background: #f0f9ff; }
+    .day-cell.empty { background: #f8fafc; cursor: default; }
+    .day-cell.today .day-num { background: #2563eb; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+    .day-cell.past { opacity: .6; }
+    .day-num { font-size: .75rem; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    .period-label { font-size: .62rem; color: #94a3b8; margin-top: 2px; }
+
+    /* ── Event pills ── */
+    .event-pill {
+      display: flex; align-items: center; gap: 3px;
+      border-radius: 4px; padding: 2px 5px; margin: 1px 0; font-size: .68rem;
+      cursor: grab; position: relative; user-select: none;
+      border-left: 3px solid rgba(0,0,0,.2);
+    }
+    .event-pill span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-pill .pill-del {
+      display: none; cursor: pointer; font-size: .7rem; padding: 0 2px;
+      color: rgba(0,0,0,.5); font-weight: 900;
+    }
+    .event-pill:hover .pill-del { display: inline; }
+    .event-pill.dragging { opacity: .4; }
+    .day-cell.drag-over { background: #dbeafe !important; }
+
+    /* ── Modals ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 200; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white; border-radius: 12px; padding: 24px; width: 92%; max-width: 680px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .modal h3 { font-size: 1.1rem; margin-bottom: 16px; color: #1e40af; }
+    .form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+    .form-group label { font-size: .8rem; font-weight: 600; color: #475569; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: .88rem;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #2563eb; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+    /* ── Date picker in add modal ── */
+    #dp-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0;
+    }
+    #dp-grid .dp-dayname { text-align: center; font-size: .7rem; font-weight: 700; color: #64748b; padding: 2px; }
+    #dp-grid .dp-day {
+      text-align: center; padding: 6px 2px; border-radius: 5px; cursor: pointer;
+      font-size: .82rem; user-select: none; border: 1px solid transparent;
+    }
+    #dp-grid .dp-day:hover { background: #dbeafe; }
+    #dp-grid .dp-day.selected { background: #2563eb; color: white; }
+    #dp-grid .dp-day.in-range { background: #bfdbfe; }
+    #dp-grid .dp-day.empty { cursor: default; }
+    #dp-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    #dp-nav button { background: #e2e8f0; border: none; border-radius: 5px; cursor: pointer; padding: 4px 10px; }
+    #dp-month-label { flex: 1; text-align: center; font-weight: 700; font-size: .92rem; }
+    #dp-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+    #dp-actions button { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; cursor: pointer; padding: 4px 10px; font-size: .78rem; }
+    #dp-actions button:hover { background: #e2e8f0; }
+    #dp-selected-count { font-size: .82rem; color: #2563eb; font-weight: 600; margin: 4px 0; }
+
+    /* ── Bulk delete modal ── */
+    #bulk-list { max-height: 320px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px; }
+    #bulk-list table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    #bulk-list th { background: #f8fafc; padding: 6px 8px; text-align: left; font-size: .78rem; color: #475569; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; }
+    #bulk-list td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
+    #bulk-list tr:hover td { background: #f8fafc; }
+    #bulk-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    #bulk-filters input, #bulk-filters select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: .82rem; }
+    #bulk-filters input { flex: 1; min-width: 120px; }
+    #bulk-select-count { font-size: .82rem; color: #ef4444; font-weight: 600; }
+
+    /* ── Context menu ── */
+    #ctx-menu {
+      display: none; position: fixed; background: white; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 4px 0; z-index: 500; min-width: 150px;
+    }
+    #ctx-menu.open { display: block; }
+    #ctx-menu button {
+      display: block; width: 100%; text-align: left; padding: 8px 16px;
+      background: none; border: none; cursor: pointer; font-size: .87rem;
+    }
+    #ctx-menu button:hover { background: #f1f5f9; }
+    #ctx-menu .ctx-danger { color: #ef4444; }
+
+    /* ── Toast ── */
+    #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 10px 16px; border-radius: 8px; color: white; font-size: .85rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2); animation: slideIn .2s ease;
+      max-width: 320px;
+    }
+    .toast.success { background: #16a34a; }
+    .toast.error   { background: #dc2626; }
+    .toast.warning { background: #d97706; }
+    .toast.info    { background: #2563eb; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── Auth modal ── */
+    #auth-modal .modal { max-width: 360px; text-align: center; }
+    #auth-modal input { text-align: center; font-size: 1.2rem; letter-spacing: 4px; }
+
+    /* ── Print ── */
+    .month-block.collapsed .month-grid { display: none; }
+    @media print {
+      header, #prof-filter, #toast-container, #ctx-menu { display: none !important; }
+      .month-block { box-shadow: none; page-break-inside: avoid; }
+    }
+
+    /* ── Loading ── */
+    #loading { text-align: center; padding: 40px; color: #64748b; }
+    .spinner { width: 36px; height: 36px; border: 4px solid #e2e8f0; border-top-color: #2563eb; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- Auth Modal -->
+<div class="modal-backdrop open" id="auth-modal">
+  <div class="modal">
+    <h3>🔐 Acesso ao Sistema</h3>
+    <p style="color:#64748b;font-size:.88rem;margin-bottom:16px;">Digite o código de acesso para continuar.</p>
+    <input type="password" id="auth-input" placeholder="••••" maxlength="20" style="width:100%;margin-bottom:12px;">
+    <button class="btn btn-primary" style="width:100%;background:#2563eb;color:white;" onclick="doAuth()">Entrar</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <h1>📅 Agenda Profissional UBS</h1>
+  <button class="btn btn-primary" onclick="openAddModal()">+ Adicionar Evento</button>
+  <button class="btn btn-danger" onclick="openBulkDelete()">🗑 Excluir em Massa</button>
+  <button class="btn btn-secondary btn-sm" onclick="openPrint()">🖨 Imprimir</button>
+  <button class="btn btn-secondary btn-sm" onclick="changeCode()">🔑 Alterar Código</button>
+</header>
+
+<!-- Professional Filter -->
+<div id="prof-filter"></div>
+
+<!-- Calendar -->
+<div id="calendar">
+  <div id="loading"><div class="spinner"></div>Carregando...</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADD EVENT MODAL
+══════════════════════════════════════ -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal">
+    <h3>➕ Adicionar Evento</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Profissional</label>
+        <select id="add-prof">
+          <option value="Ana Claudia">Ana Claudia</option>
+          <option value="Cristiano">Cristiano</option>
+          <option value="Adriana">Adriana</option>
+          <option value="Maria">Maria</option>
+          <option value="Sandra">Sandra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Período</label>
+        <select id="add-period">
+          <option value="morning">Manhã</option>
+          <option value="afternoon">Tarde</option>
+          <option value="integral">Integral</option>
+        </select>
+      </div>
+      <div class="form-group" style="min-width:60px;max-width:90px;">
+        <label>Cor</label>
+        <input type="color" id="add-color" value="#3b82f6">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="add-desc" placeholder="Ex: Visita domiciliar" maxlength="120">
+      </div>
+    </div>
+
+    <!-- Date Picker -->
+    <label style="font-size:.8rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;">Datas</label>
+    <div id="dp-actions">
+      <button onclick="dpSelectAll()">Mês inteiro</button>
+      <button onclick="dpSelectWeekdays()">Dias úteis</button>
+      <button onclick="dpSelectWeek()">Esta semana</button>
+      <button onclick="dpClear()">Limpar</button>
+    </div>
+    <div id="dp-nav">
+      <button onclick="dpMove(-1)">◀</button>
+      <span id="dp-month-label"></span>
+      <button onclick="dpMove(1)">▶</button>
+    </div>
+    <div id="dp-grid"></div>
+    <div id="dp-selected-count">0 datas selecionadas</div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('add-modal')">Cancelar</button>
+      <button class="btn btn-primary" style="background:#2563eb;color:white;" onclick="saveEvents()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     EDIT EVENT MODAL
+══════════════════════════════════════ -->
+<div class="modal-backdrop" id="edit-modal">
+  <div class="modal" style="max-width:420px;">
+    <h3>✏️ Editar Evento</h3>
+    <input type="hidden" id="edit-date">
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Profissional</label>
+        <select id="edit-prof">
+          <option value="Ana Claudia">Ana Claudia</option>
+          <option value="Cristiano">Cristiano</option>
+          <option value="Adriana">Adriana</option>
+          <option value="Maria">Maria</option>
+          <option value="Sandra">Sandra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Período</label>
+        <select id="edit-period">
+          <option value="morning">Manhã</option>
+          <option value="afternoon">Tarde</option>
+          <option value="integral">Integral</option>
+        </select>
+      </div>
+      <div class="form-group" style="min-width:60px;max-width:90px;">
+        <label>Cor</label>
+        <input type="color" id="edit-color">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <input type="text" id="edit-desc" maxlength="120">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('edit-modal')">Cancelar</button>
+      <button class="btn btn-primary" style="background:#2563eb;color:white;" onclick="updateEvent()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BULK DELETE MODAL
+══════════════════════════════════════ -->
+<div class="modal-backdrop" id="bulk-modal">
+  <div class="modal" style="max-width:760px;">
+    <h3>🗑 Excluir Eventos em Massa</h3>
+    <div id="bulk-filters">
+      <input type="text" id="bulk-search" placeholder="Buscar por descrição..." oninput="renderBulkList()">
+      <select id="bulk-fpro" onchange="renderBulkList()">
+        <option value="">Todos os profissionais</option>
+        <option value="Ana Claudia">Ana Claudia</option>
+        <option value="Cristiano">Cristiano</option>
+        <option value="Adriana">Adriana</option>
+        <option value="Maria">Maria</option>
+        <option value="Sandra">Sandra</option>
+      </select>
+      <select id="bulk-fper" onchange="renderBulkList()">
+        <option value="">Todos os períodos</option>
+        <option value="morning">Manhã</option>
+        <option value="afternoon">Tarde</option>
+        <option value="integral">Integral</option>
+      </select>
+      <input type="date" id="bulk-fdate1" onchange="renderBulkList()" title="Data inicial">
+      <input type="date" id="bulk-fdate2" onchange="renderBulkList()" title="Data final">
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-sm" onclick="bulkSelectAll()">Selecionar todos</button>
+      <button class="btn btn-secondary btn-sm" onclick="bulkDeselectAll()">Desmarcar todos</button>
+      <span id="bulk-select-count" style="margin-left:auto;">0 selecionados</span>
+    </div>
+    <div id="bulk-list">
+      <table>
+        <thead><tr>
+          <th><input type="checkbox" id="bulk-chk-all" onchange="bulkToggleAll(this.checked)"></th>
+          <th>Data</th><th>Profissional</th><th>Período</th><th>Descrição</th>
+        </tr></thead>
+        <tbody id="bulk-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('bulk-modal')">Fechar</button>
+      <button class="btn btn-danger" onclick="bulkDeleteSelected()">Excluir Selecionados</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PRINT MODAL
+══════════════════════════════════════ -->
+<div class="modal-backdrop" id="print-modal">
+  <div class="modal" style="max-width:420px;">
+    <h3>🖨 Imprimir Agenda</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data inicial</label>
+        <input type="date" id="print-d1">
+      </div>
+      <div class="form-group">
+        <label>Data final</label>
+        <input type="date" id="print-d2">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Formato</label>
+      <select id="print-fmt">
+        <option value="list">Lista de eventos</option>
+        <option value="calendar">Calendário</option>
+        <option value="occurrences">Resumo por profissional</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('print-modal')">Cancelar</button>
+      <button class="btn btn-primary" style="background:#2563eb;color:white;" onclick="doPrint()">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div id="ctx-menu">
+  <button onclick="ctxEdit()">✏️ Editar</button>
+  <button class="ctx-danger" onclick="ctxDelete()">🗑 Excluir</button>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════
+     FIREBASE + APP LOGIC
+══════════════════════════════════════ -->
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+<script>
+// ── Firebase init ──
+const firebaseConfig = {
+  apiKey: "AIzaSyC6ljDKbs74hRR1eqxmTczSn0ksQdtk-T0",
+  authDomain: "calendario-1c576.firebaseapp.com",
+  databaseURL: "https://calendario-1c576-default-rtdb.firebaseio.com",
+  projectId: "calendario-1c576",
+  storageBucket: "calendario-1c576.appspot.com",
+  messagingSenderId: "349581993",
+  appId: "1:349581993:web:abc123"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ── State ──
+let events = {};       // { "YYYY-MM-DD": { id: {...} } }
+let visibleProfs = new Set(['Ana Claudia','Cristiano','Adriana','Maria','Sandra']);
+let ctxTarget = null;  // { date, id }
+let dragSource = null; // { date, id, data }
+
+const PROFS = [
+  { name: 'Ana Claudia', color: '#3b82f6' },
+  { name: 'Cristiano',   color: '#10b981' },
+  { name: 'Adriana',     color: '#f59e0b' },
+  { name: 'Maria',       color: '#8b5cf6' },
+  { name: 'Sandra',      color: '#ef4444' },
+];
+const PERIOD_LABEL = { morning: 'Manhã', afternoon: 'Tarde', integral: 'Integral' };
+
+// ── Auth ──
+function doAuth() {
+  const stored = localStorage.getItem('accessCode') || '1234';
+  const val = document.getElementById('auth-input').value.trim();
+  if (val === stored) {
+    localStorage.setItem('isAuthenticated','true');
+    document.getElementById('auth-modal').classList.remove('open');
+    initApp();
+  } else {
+    toast('Código incorreto.', 'error');
+  }
+}
+document.getElementById('auth-input').addEventListener('keydown', e => { if (e.key === 'Enter') doAuth(); });
+
+function changeCode() {
+  const cur = prompt('Código atual:');
+  const stored = localStorage.getItem('accessCode') || '1234';
+  if (cur !== stored) { toast('Código atual incorreto.', 'error'); return; }
+  const newCode = prompt('Novo código:');
+  if (!newCode) return;
+  localStorage.setItem('accessCode', newCode);
+  toast('Código alterado com sucesso!', 'success');
+}
+
+// ── Init ──
+function initApp() {
+  renderProfFilter();
+  subscribeEvents();
+}
+
+if (localStorage.getItem('isAuthenticated') === 'true') {
+  document.getElementById('auth-modal').classList.remove('open');
+  initApp();
+}
+
+// ── Firebase subscription ──
+function subscribeEvents() {
+  db.ref('eventos').on('value', snap => {
+    events = {};
+    if (snap.exists()) {
+      snap.forEach(dateSnap => {
+        events[dateSnap.key] = {};
+        dateSnap.forEach(evSnap => {
+          events[dateSnap.key][evSnap.key] = evSnap.val();
+        });
+      });
+    }
+    renderCalendar();
+  }, err => {
+    toast('Erro ao carregar dados: ' + err.message, 'error');
+    renderCalendar();
+  });
+}
+
+// ── Professional filter ──
+function renderProfFilter() {
+  const container = document.getElementById('prof-filter');
+  container.innerHTML = '';
+  PROFS.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'prof-chip ' + (visibleProfs.has(p.name) ? 'active' : 'inactive');
+    chip.style.background = p.color + '22';
+    chip.style.borderColor = p.color;
+    chip.style.color = p.color;
+    chip.textContent = p.name;
+    chip.onclick = () => {
+      if (visibleProfs.has(p.name)) visibleProfs.delete(p.name);
+      else visibleProfs.add(p.name);
+      renderProfFilter();
+      renderCalendar();
+    };
+    container.appendChild(chip);
+  });
+}
+
+// ── Calendar render ──
+function renderCalendar() {
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = '';
+  const today = new Date();
+  const todayStr = dateKey(today);
+  const startYear = today.getFullYear() - 1;
+  const endYear   = today.getFullYear() + 1;
+
+  for (let y = startYear; y <= endYear; y++) {
+    for (let m = 0; m < 12; m++) {
+      const block = buildMonthBlock(y, m, today, todayStr);
+      cal.appendChild(block);
+    }
+  }
+
+  // scroll to current month
+  const cur = document.querySelector('.month-block[data-current="1"]');
+  if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildMonthBlock(year, month, today, todayStr) {
+  const isCurrent = (year === today.getFullYear() && month === today.getMonth());
+  const isPast    = (year < today.getFullYear()) || (year === today.getFullYear() && month < today.getMonth());
+
+  const block = document.createElement('div');
+  block.className = 'month-block' + (isPast && !isCurrent ? ' collapsed' : '');
+  if (isCurrent) block.dataset.current = '1';
+
+  // count events this month
+  let evCount = 0;
+  const prefix = `${year}-${String(month+1).padStart(2,'0')}`;
+  Object.keys(events).forEach(dk => {
+    if (dk.startsWith(prefix)) {
+      Object.values(events[dk]).forEach(ev => {
+        if (visibleProfs.has(ev.professional)) evCount++;
+      });
+    }
+  });
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'month-header';
+  const monthName = new Date(year, month, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  hdr.innerHTML = `<h2>${monthName}</h2><span class="month-badge">${evCount} evento${evCount !== 1 ? 's' : ''}</span><span class="month-toggle">${isPast && !isCurrent ? '▶' : '▼'}</span>`;
+  hdr.onclick = () => {
+    block.classList.toggle('collapsed');
+    hdr.querySelector('.month-toggle').textContent = block.classList.contains('collapsed') ? '▶' : '▼';
+  };
+  block.appendChild(hdr);
+
+  // Grid
+  const grid = document.createElement('div');
+  grid.className = 'month-grid';
+
+  ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(d => {
+    const dn = document.createElement('div');
+    dn.className = 'day-name';
+    dn.textContent = d;
+    grid.appendChild(dn);
+  });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day-cell empty';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dk = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell = buildDayCell(dk, d, dk === todayStr, isPast && dk < todayStr);
+    grid.appendChild(cell);
+  }
+
+  block.appendChild(grid);
+  return block;
+}
+
+function buildDayCell(dk, dayNum, isToday, isPast) {
+  const cell = document.createElement('div');
+  cell.className = 'day-cell' + (isToday ? ' today' : '') + (isPast ? ' past' : '');
+  cell.dataset.date = dk;
+
+  const numEl = document.createElement('div');
+  numEl.className = 'day-num';
+  numEl.textContent = dayNum;
+  cell.appendChild(numEl);
+
+  // Click on empty area → quick add
+  cell.addEventListener('click', e => {
+    if (e.target === cell || e.target === numEl) {
+      openAddModal(dk);
+    }
+  });
+
+  // Drag over
+  cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drag-over'); });
+  cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+  cell.addEventListener('drop', e => {
+    e.preventDefault();
+    cell.classList.remove('drag-over');
+    if (dragSource && dragSource.date !== dk) {
+      moveEvent(dragSource.date, dragSource.id, dk);
+    }
+    dragSource = null;
+  });
+
+  const dayEvents = events[dk] || {};
+  ['morning','afternoon','integral'].forEach(period => {
+    const periodEvs = Object.entries(dayEvents).filter(([,ev]) => ev.period === period && visibleProfs.has(ev.professional));
+    if (periodEvs.length === 0) return;
+
+    const label = document.createElement('div');
+    label.className = 'period-label';
+    label.textContent = PERIOD_LABEL[period];
+    cell.appendChild(label);
+
+    periodEvs.forEach(([evId, ev]) => {
+      const pill = document.createElement('div');
+      pill.className = 'event-pill';
+      pill.style.background = (ev.color || '#3b82f6') + '33';
+      pill.style.borderLeftColor = ev.color || '#3b82f6';
+      pill.style.color = '#1e293b';
+      pill.draggable = true;
+      pill.title = `${ev.professional} — ${PERIOD_LABEL[ev.period]}: ${ev.description}`;
+
+      pill.innerHTML = `<span>${ev.description || ev.professional}</span><span class="pill-del" title="Excluir">✕</span>`;
+
+      pill.querySelector('.pill-del').addEventListener('click', e => {
+        e.stopPropagation();
+        deleteEvent(dk, evId);
+      });
+
+      pill.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        ctxTarget = { date: dk, id: evId };
+        showCtxMenu(e.clientX, e.clientY);
+      });
+
+      pill.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        openEditModal(dk, evId);
+      });
+
+      pill.addEventListener('dragstart', () => {
+        dragSource = { date: dk, id: evId, data: ev };
+        pill.classList.add('dragging');
+      });
+      pill.addEventListener('dragend', () => pill.classList.remove('dragging'));
+
+      cell.appendChild(pill);
+    });
+  });
+
+  return cell;
+}
+
+// ── Add Event Modal ──
+let dpYear, dpMonth, dpSelected = new Set();
+let dpRangeStart = null;
+
+function openAddModal(preDate) {
+  dpSelected = new Set();
+  dpRangeStart = null;
+  const now = new Date();
+  dpYear  = now.getFullYear();
+  dpMonth = now.getMonth();
+  if (preDate) {
+    const [y,m] = preDate.split('-').map(Number);
+    dpYear = y; dpMonth = m - 1;
+    dpSelected.add(preDate);
+  }
+  renderDP();
+  updateDPCount();
+  document.getElementById('add-modal').classList.add('open');
+  document.getElementById('add-desc').focus();
+}
+
+function renderDP() {
+  const monthName = new Date(dpYear, dpMonth, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  document.getElementById('dp-month-label').textContent = monthName;
+
+  const grid = document.getElementById('dp-grid');
+  grid.innerHTML = '';
+  ['D','S','T','Q','Q','S','S'].forEach(d => {
+    const el = document.createElement('div'); el.className = 'dp-dayname'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(dpYear, dpMonth, 1).getDay();
+  const daysInMonth = new Date(dpYear, dpMonth+1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div'); el.className = 'dp-day empty';
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dk = `${dpYear}-${String(dpMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const el = document.createElement('div');
+    el.className = 'dp-day';
+    el.textContent = d;
+    if (dpSelected.has(dk)) el.classList.add('selected');
+    el.addEventListener('click', e => dpDayClick(dk, e));
+    grid.appendChild(el);
+  }
+}
+
+function dpDayClick(dk, e) {
+  if (e.shiftKey && dpRangeStart) {
+    // range select
+    const [sy,sm,sd] = dpRangeStart.split('-').map(Number);
+    const [ey,em,ed] = dk.split('-').map(Number);
+    const start = new Date(sy,sm-1,sd);
+    const end   = new Date(ey,em-1,ed);
+    const [from, to] = start <= end ? [start,end] : [end,start];
+    const cur = new Date(from);
+    while (cur <= to) {
+      dpSelected.add(dateKey(cur));
+      cur.setDate(cur.getDate()+1);
+    }
+  } else {
+    if (dpSelected.has(dk)) dpSelected.delete(dk);
+    else dpSelected.add(dk);
+    dpRangeStart = dk;
+  }
+  renderDP();
+  updateDPCount();
+}
+
+function dpMove(dir) {
+  dpMonth += dir;
+  if (dpMonth < 0) { dpMonth = 11; dpYear--; }
+  if (dpMonth > 11) { dpMonth = 0; dpYear++; }
+  renderDP();
+}
+
+function dpSelectAll() {
+  const dim = new Date(dpYear, dpMonth+1, 0).getDate();
+  for (let d = 1; d <= dim; d++) {
+    dpSelected.add(`${dpYear}-${String(dpMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+  }
+  renderDP(); updateDPCount();
+}
+
+function dpSelectWeekdays() {
+  const dim = new Date(dpYear, dpMonth+1, 0).getDate();
+  for (let d = 1; d <= dim; d++) {
+    const date = new Date(dpYear, dpMonth, d);
+    if (date.getDay() >= 1 && date.getDay() <= 5) {
+      dpSelected.add(dateKey(date));
+    }
+  }
+  renderDP(); updateDPCount();
+}
+
+function dpSelectWeek() {
+  const today = new Date();
+  const dow = today.getDay();
+  const monday = new Date(today); monday.setDate(today.getDate() - dow + 1);
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    dpSelected.add(dateKey(d));
+  }
+  dpYear = monday.getFullYear(); dpMonth = monday.getMonth();
+  renderDP(); updateDPCount();
+}
+
+function dpClear() { dpSelected.clear(); renderDP(); updateDPCount(); }
+
+function updateDPCount() {
+  document.getElementById('dp-selected-count').textContent = `${dpSelected.size} data${dpSelected.size !== 1 ? 's' : ''} selecionada${dpSelected.size !== 1 ? 's' : ''}`;
+}
+
+// ── Save Events ──
+async function saveEvents() {
+  if (dpSelected.size === 0) { toast('Selecione ao menos uma data.', 'warning'); return; }
+  const prof  = document.getElementById('add-prof').value;
+  const period= document.getElementById('add-period').value;
+  const desc  = document.getElementById('add-desc').value.trim();
+  const color = document.getElementById('add-color').value;
+  if (!desc) { toast('Digite uma descrição.', 'warning'); return; }
+
+  const updates = {};
+  dpSelected.forEach(dk => {
+    const id = db.ref().push().key;
+    updates[`eventos/${dk}/${id}`] = { professional: prof, period, description: desc, color };
+  });
+
+  try {
+    await db.ref().update(updates);
+    toast(`${dpSelected.size} evento${dpSelected.size !== 1 ? 's' : ''} adicionado${dpSelected.size !== 1 ? 's' : ''}!`, 'success');
+    closeModal('add-modal');
+  } catch(e) {
+    toast('Erro ao salvar: ' + e.message, 'error');
+  }
+}
+
+// ── Edit Modal ──
+function openEditModal(dk, evId) {
+  const ev = events[dk][evId];
+  document.getElementById('edit-date').value = dk;
+  document.getElementById('edit-id').value   = evId;
+  document.getElementById('edit-prof').value   = ev.professional;
+  document.getElementById('edit-period').value = ev.period;
+  document.getElementById('edit-desc').value   = ev.description;
+  document.getElementById('edit-color').value  = ev.color || '#3b82f6';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+async function updateEvent() {
+  const dk   = document.getElementById('edit-date').value;
+  const evId = document.getElementById('edit-id').value;
+  const data = {
+    professional: document.getElementById('edit-prof').value,
+    period:       document.getElementById('edit-period').value,
+    description:  document.getElementById('edit-desc').value.trim(),
+    color:        document.getElementById('edit-color').value,
+  };
+  if (!data.description) { toast('Digite uma descrição.', 'warning'); return; }
+  try {
+    await db.ref(`eventos/${dk}/${evId}`).set(data);
+    toast('Evento atualizado!', 'success');
+    closeModal('edit-modal');
+  } catch(e) {
+    toast('Erro ao atualizar: ' + e.message, 'error');
+  }
+}
+
+// ── Delete single ──
+async function deleteEvent(dk, evId) {
+  if (!confirm('Excluir este evento?')) return;
+  try {
+    await db.ref(`eventos/${dk}/${evId}`).remove();
+    toast('Evento excluído.', 'info');
+  } catch(e) {
+    toast('Erro ao excluir: ' + e.message, 'error');
+  }
+}
+
+// ── Move event (drag) ──
+async function moveEvent(fromDk, evId, toDk) {
+  const ev = events[fromDk][evId];
+  const newId = db.ref().push().key;
+  const updates = {};
+  updates[`eventos/${fromDk}/${evId}`] = null;
+  updates[`eventos/${toDk}/${newId}`] = ev;
+  try {
+    await db.ref().update(updates);
+    toast('Evento movido!', 'success');
+  } catch(e) {
+    toast('Erro ao mover: ' + e.message, 'error');
+  }
+}
+
+// ── Context menu ──
+function showCtxMenu(x, y) {
+  const menu = document.getElementById('ctx-menu');
+  menu.style.left = x + 'px';
+  menu.style.top  = y + 'px';
+  menu.classList.add('open');
+}
+function ctxEdit() {
+  document.getElementById('ctx-menu').classList.remove('open');
+  if (ctxTarget) openEditModal(ctxTarget.date, ctxTarget.id);
+}
+function ctxDelete() {
+  document.getElementById('ctx-menu').classList.remove('open');
+  if (ctxTarget) deleteEvent(ctxTarget.date, ctxTarget.id);
+}
+document.addEventListener('click', () => document.getElementById('ctx-menu').classList.remove('open'));
+
+// ── Bulk Delete ──
+function openBulkDelete() {
+  document.getElementById('bulk-search').value = '';
+  document.getElementById('bulk-fpro').value   = '';
+  document.getElementById('bulk-fper').value   = '';
+  document.getElementById('bulk-fdate1').value = '';
+  document.getElementById('bulk-fdate2').value = '';
+  renderBulkList();
+  document.getElementById('bulk-modal').classList.add('open');
+}
+
+function getBulkRows() {
+  const search = document.getElementById('bulk-search').value.toLowerCase();
+  const fpro   = document.getElementById('bulk-fpro').value;
+  const fper   = document.getElementById('bulk-fper').value;
+  const fd1    = document.getElementById('bulk-fdate1').value;
+  const fd2    = document.getElementById('bulk-fdate2').value;
+  const rows = [];
+  Object.entries(events).forEach(([dk, dateEvs]) => {
+    if (fd1 && dk < fd1) return;
+    if (fd2 && dk > fd2) return;
+    Object.entries(dateEvs).forEach(([evId, ev]) => {
+      if (fpro && ev.professional !== fpro) return;
+      if (fper && ev.period !== fper) return;
+      if (search && !ev.description?.toLowerCase().includes(search) && !ev.professional?.toLowerCase().includes(search)) return;
+      rows.push({ dk, evId, ev });
+    });
+  });
+  rows.sort((a,b) => a.dk.localeCompare(b.dk));
+  return rows;
+}
+
+function renderBulkList() {
+  const rows = getBulkRows();
+  const tbody = document.getElementById('bulk-tbody');
+  tbody.innerHTML = '';
+  rows.forEach(({dk, evId, ev}) => {
+    const tr = document.createElement('tr');
+    const label = new Date(dk + 'T12:00:00').toLocaleDateString('pt-BR');
+    tr.innerHTML = `
+      <td><input type="checkbox" class="bulk-chk" data-dk="${dk}" data-id="${evId}"></td>
+      <td>${label}</td>
+      <td>${ev.professional}</td>
+      <td>${PERIOD_LABEL[ev.period]}</td>
+      <td>${ev.description || ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateBulkCount();
+  document.getElementById('bulk-chk-all').checked = false;
+}
+
+function bulkSelectAll()   { document.querySelectorAll('.bulk-chk').forEach(c => c.checked = true);  updateBulkCount(); }
+function bulkDeselectAll() { document.querySelectorAll('.bulk-chk').forEach(c => c.checked = false); updateBulkCount(); }
+function bulkToggleAll(checked) { document.querySelectorAll('.bulk-chk').forEach(c => c.checked = checked); updateBulkCount(); }
+function updateBulkCount() {
+  const n = document.querySelectorAll('.bulk-chk:checked').length;
+  document.getElementById('bulk-select-count').textContent = `${n} selecionado${n !== 1 ? 's' : ''}`;
+}
+document.addEventListener('change', e => { if (e.target.classList.contains('bulk-chk')) updateBulkCount(); });
+
+async function bulkDeleteSelected() {
+  const checked = document.querySelectorAll('.bulk-chk:checked');
+  if (checked.length === 0) { toast('Nenhum evento selecionado.', 'warning'); return; }
+  if (!confirm(`Excluir ${checked.length} evento(s) selecionado(s)?`)) return;
+
+  const updates = {};
+  checked.forEach(chk => {
+    updates[`eventos/${chk.dataset.dk}/${chk.dataset.id}`] = null;
+  });
+  try {
+    await db.ref().update(updates);
+    toast(`${checked.length} evento(s) excluído(s)!`, 'success');
+    renderBulkList();
+  } catch(e) {
+    toast('Erro ao excluir: ' + e.message, 'error');
+  }
+}
+
+// ── Print ──
+function openPrint() {
+  const today = new Date();
+  document.getElementById('print-d1').value = dateKey(today);
+  const end = new Date(today); end.setMonth(end.getMonth()+1);
+  document.getElementById('print-d2').value = dateKey(end);
+  document.getElementById('print-modal').classList.add('open');
+}
+
+function doPrint() {
+  const d1  = document.getElementById('print-d1').value;
+  const d2  = document.getElementById('print-d2').value;
+  const fmt = document.getElementById('print-fmt').value;
+  closeModal('print-modal');
+
+  const rows = [];
+  Object.entries(events).forEach(([dk, dateEvs]) => {
+    if (dk < d1 || dk > d2) return;
+    Object.values(dateEvs).forEach(ev => {
+      if (visibleProfs.has(ev.professional)) rows.push({ dk, ev });
+    });
+  });
+  rows.sort((a,b) => a.dk.localeCompare(b.dk));
+
+  let html = `<html><head><title>Agenda UBS</title>
+  <style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:6px 10px;text-align:left}th{background:#1e40af;color:white}h2{margin:16px 0 8px}</style>
+  </head><body><h1>Agenda Profissional UBS</h1><p>Período: ${d1} a ${d2}</p>`;
+
+  if (fmt === 'list') {
+    html += '<table><tr><th>Data</th><th>Profissional</th><th>Período</th><th>Descrição</th></tr>';
+    rows.forEach(({dk, ev}) => {
+      html += `<tr><td>${new Date(dk+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${ev.professional}</td><td>${PERIOD_LABEL[ev.period]}</td><td>${ev.description}</td></tr>`;
+    });
+    html += '</table>';
+  } else if (fmt === 'occurrences') {
+    const counts = {};
+    rows.forEach(({ev}) => { counts[ev.professional] = (counts[ev.professional]||0)+1; });
+    html += '<table><tr><th>Profissional</th><th>Total de Eventos</th></tr>';
+    Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([prof, n]) => {
+      html += `<tr><td>${prof}</td><td>${n}</td></tr>`;
+    });
+    html += '</table>';
+  } else {
+    html += '<p>Total de eventos no período: <strong>' + rows.length + '</strong></p>';
+    const byDate = {};
+    rows.forEach(({dk, ev}) => { (byDate[dk] = byDate[dk]||[]).push(ev); });
+    Object.entries(byDate).sort().forEach(([dk, evs]) => {
+      html += `<h2>${new Date(dk+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</h2>`;
+      html += '<ul>' + evs.map(e=>`<li>${e.professional} — ${PERIOD_LABEL[e.period]}: ${e.description}</li>`).join('') + '</ul>';
+    });
+  }
+
+  html += '</body></html>';
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  w.print();
+}
+
+// ── Helpers ──
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function toast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3000);
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.addEventListener('click', e => {
+    if (e.target === bd && bd.id !== 'auth-modal') closeModal(bd.id);
+  });
+});
+</script>
+</body>
+</html>
