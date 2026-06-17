@@ -465,8 +465,12 @@ if (localStorage.getItem('isAuthenticated') === 'true') {
 }
 
 // ── Firebase subscription ──
+let eventsRef = null;
 function subscribeEvents() {
-  db.ref('eventos').on('value', snap => {
+  // Detach any previous listener so reconnecting never stacks listeners.
+  if (eventsRef) eventsRef.off();
+  eventsRef = db.ref('eventos');
+  eventsRef.on('value', snap => {
     events = {};
     if (snap.exists()) {
       snap.forEach(dateSnap => {
